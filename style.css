@@ -1,0 +1,66 @@
+
+/* BIBLE QUEST - MAIN DESIGN */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: #101010;
+    color: #f5f1e8;
+    font-family: Arial, sans-serif;
+    min-height: 100vh;
+}
+
+header {
+    text-align: center;
+    padding: 35px 15px;
+    background: #181818;
+    border-bottom: 1px solid #b89545;
+}
+
+header h1 {
+    color: #d4af5e;
+    font-size: 28px;
+    letter-spacing: 2px;
+    margin-bottom: 10px;
+}
+
+header p {
+    color: #bdb6a8;
+    font-size: 14px;
+}
+
+main {
+    max-width: 600px;
+    margin: auto;
+    padding: 25px 18px;
+}
+
+.welcome {
+    background: #1d1d1d;
+    border: 1px solid #8f7138;
+    border-radius: 16px;
+    padding: 28px 20px;
+    text-align: center;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+}
+
+.welcome h2 {
+    color: #d4af5e;
+    font-size: 23px;
+    margin-bottom: 15px;
+}
+
+.welcome p {
+    color: #d0c9bb;
+    line-height: 1.7;
+    margin-bottom: 10px;
+}
+
+::selection {
+    background: #b89545;
+    color: #101010;
+}
