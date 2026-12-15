@@ -28,12 +28,58 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     }
 
+    function showLevelUp() {
+        const popup = document.getElementById("level-up-popup");
+        const levelText = document.getElementById("new-level");
+
+        if (!popup || !levelText) return;
+
+        levelText.textContent = player.level;
+        popup.classList.add("show");
+
+        createDivineParticles();
+    }
+
+    function createDivineParticles() {
+        for (let i = 0; i < 25; i++) {
+            const particle = document.createElement("div");
+            particle.className = "divine-particle";
+
+            const angle = Math.random() * Math.PI * 2;
+            const distance = 80 + Math.random() * 120;
+
+            particle.style.setProperty(
+                "--x",
+                Math.cos(angle) * distance + "px"
+            );
+
+            particle.style.setProperty(
+                "--y",
+                Math.sin(angle) * distance + "px"
+            );
+
+            particle.style.left = "50%";
+            particle.style.top = "50%";
+
+            document.body.appendChild(particle);
+
+            setTimeout(() => particle.remove(), 1000);
+        }
+    }
+
+    window.closeLevelUp = function() {
+        document.getElementById("level-up-popup")
+            .classList.remove("show");
+    };
+
     function addXP(amount) {
         player.xp += amount;
 
-        if (player.xp >= 100) {
+        while (player.xp >= 100) {
             player.level++;
             player.xp -= 100;
+
+            showLevelUp();
         }
 
         savePlayer();
@@ -41,83 +87,76 @@ document.addEventListener("DOMContentLoaded", function () {
 
     loadPlayer();
 
-    console.log("Welcome to Bible Quest!");
-    console.log("Player Level:", player.level);
-    console.log("Player XP:", player.xp);
-    
-function updatePlayerStatus() {
-    document.getElementById("player-level").textContent = player.level;
+    function updatePlayerStatus() {
+        document.getElementById("player-level").textContent = player.level;
 
-    document.getElementById("player-xp").textContent =
-        player.xp + " / 100 XP";
+        document.getElementById("player-xp").textContent =
+            player.xp + " / 100 XP";
 
-    document.getElementById("xp-progress").style.width =
-        player.xp + "%";
+        document.getElementById("xp-progress").style.width =
+            player.xp + "%";
 
-    document.getElementById("quests-completed").textContent =
-        player.completedQuests;
-}
-
-updatePlayerStatus();
-
-
-// DAILY QUEST REWARDS
-
-const questRewards = {
-    read: 20,
-    learn: 15,
-    reflect: 15
-};
-
-const today = new Date();
-const todayKey = today.getFullYear() + "-" +
-    (today.getMonth() + 1) + "-" +
-    today.getDate();
-
-if (!Array.isArray(player.completedToday)) {
-    player.completedToday = [];
-}
-
-if (player.questDate !== todayKey) {
-    player.completedToday = [];
-    player.questDate = todayKey;
-    savePlayer();
-}
-
-window.completeQuest = function(questId) {
-    if (!(questId in questRewards)) return;
-
-    if (player.completedToday.includes(questId)) {
-        return;
+        document.getElementById("quests-completed").textContent =
+            player.completedQuests;
     }
-
-    player.completedToday.push(questId);
-    player.completedQuests++;
-
-    addXP(questRewards[questId]);
 
     updatePlayerStatus();
 
-    const button = document.querySelector(
-        'button[onclick="completeQuest(\'' + questId + '\')"]'
-    );
+    const questRewards = {
+        read: 20,
+        learn: 15,
+        reflect: 15
+    };
 
-    if (button) {
-        button.textContent = "Completed ✓";
-        button.disabled = true;
+    const today = new Date();
+
+    const todayKey = today.getFullYear() + "-" +
+        (today.getMonth() + 1) + "-" +
+        today.getDate();
+
+    if (!Array.isArray(player.completedToday)) {
+        player.completedToday = [];
     }
-};
 
-// Restore completed quest buttons
-document.querySelectorAll(".quest-card button").forEach(button => {
-    const match = button.getAttribute("onclick").match(/'([^']+)'/);
-
-    if (match && player.completedToday.includes(match[1])) {
-        button.textContent = "Completed ✓";
-        button.disabled = true;
+    if (player.questDate !== todayKey) {
+        player.completedToday = [];
+        player.questDate = todayKey;
+        savePlayer();
     }
-});
 
-updatePlayerStatus();
+    window.completeQuest = function(questId) {
+        if (!(questId in questRewards)) return;
+
+        if (player.completedToday.includes(questId)) {
+            return;
+        }
+
+        player.completedToday.push(questId);
+        player.completedQuests++;
+
+        addXP(questRewards[questId]);
+
+        updatePlayerStatus();
+
+        const button = document.querySelector(
+            'button[onclick="completeQuest(\'' + questId + '\')"]'
+        );
+
+        if (button) {
+            button.textContent = "Completed ✓";
+            button.disabled = true;
+        }
+    };
+
+    document.querySelectorAll(".quest-card button").forEach(button => {
+        const match = button.getAttribute("onclick").match(/'([^']+)'/);
+
+        if (match && player.completedToday.includes(match[1])) {
+            button.textContent = "Completed ✓";
+            button.disabled = true;
+        }
+    });
+
+    updatePlayerStatus();
 
 });
