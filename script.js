@@ -44,5 +44,21 @@ document.addEventListener("DOMContentLoaded", function () {
     console.log("Welcome to Bible Quest!");
     console.log("Player Level:", player.level);
     console.log("Player XP:", player.xp);
+    
+function updatePlayerStatus() {
+    document.getElementById("player-level").textContent = player.level;
+
+    document.getElementById("player-xp").textContent =
+        player.xp + " / 100 XP";
+
+    document.getElementById("xp-progress").style.width =
+        player.xp + "%";
+
+    document.getElementById("quests-completed").textContent =
+        player.completedQuests;
+}
+
+updatePlayerStatus();
+
 
 });
