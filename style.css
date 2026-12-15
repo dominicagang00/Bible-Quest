@@ -282,3 +282,18 @@ main {
         transform: translate(var(--x), var(--y)) scale(0);
     }
 }
+.test-button {
+    display: block;
+    width: 100%;
+    padding: 15px;
+    margin: 20px 0;
+    background: #8be9ff;
+    color: #101010;
+    border: none;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    position: relative;
+    z-index: 10;
+}
