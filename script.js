@@ -133,10 +133,13 @@ document.addEventListener("DOMContentLoaded", function () {
             button.disabled = true;
         }
     };
+    const testButton = document.getElementById("test-xp-button");
 
-    window.addTestXP = function () {
+if (testButton) {
+    testButton.addEventListener("click", function () {
         addXP(50);
-    };
+    });
+}
 
     document.querySelectorAll(".quest-card button").forEach(button => {
         const onclick = button.getAttribute("onclick");
