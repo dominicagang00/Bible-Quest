@@ -12,16 +12,11 @@ document.addEventListener("DOMContentLoaded", function () {
     };
 
     function savePlayer() {
-        localStorage.setItem(
-            "bibleQuestPlayer",
-            JSON.stringify(player)
-        );
+        localStorage.setItem("bibleQuestPlayer", JSON.stringify(player));
     }
 
     function loadPlayer() {
-        const savedData = localStorage.getItem(
-            "bibleQuestPlayer"
-        );
+        const savedData = localStorage.getItem("bibleQuestPlayer");
 
         if (savedData) {
             player = JSON.parse(savedData);
@@ -48,15 +43,8 @@ document.addEventListener("DOMContentLoaded", function () {
             const angle = Math.random() * Math.PI * 2;
             const distance = 80 + Math.random() * 120;
 
-            particle.style.setProperty(
-                "--x",
-                Math.cos(angle) * distance + "px"
-            );
-
-            particle.style.setProperty(
-                "--y",
-                Math.sin(angle) * distance + "px"
-            );
+            particle.style.setProperty("--x", Math.cos(angle) * distance + "px");
+            particle.style.setProperty("--y", Math.sin(angle) * distance + "px");
 
             particle.style.left = "50%";
             particle.style.top = "50%";
@@ -67,9 +55,12 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     }
 
-    window.closeLevelUp = function() {
-        document.getElementById("level-up-popup")
-            .classList.remove("show");
+    window.closeLevelUp = function () {
+        const popup = document.getElementById("level-up-popup");
+
+        if (popup) {
+            popup.classList.remove("show");
+        }
     };
 
     function addXP(amount) {
@@ -78,14 +69,36 @@ document.addEventListener("DOMContentLoaded", function () {
         while (player.xp >= 100) {
             player.level++;
             player.xp -= 100;
-
             showLevelUp();
         }
 
         savePlayer();
+        updatePlayerStatus();
     }
 
     loadPlayer();
+
+    if (!Array.isArray(player.completedToday)) {
+        player.completedToday = [];
+    }
+
+    const questRewards = {
+        read: 20,
+        learn: 15,
+        reflect: 15
+    };
+
+    const today = new Date();
+
+    const todayKey = today.getFullYear() + "-" +
+        (today.getMonth() + 1) + "-" +
+        today.getDate();
+
+    if (player.questDate !== todayKey) {
+        player.completedToday = [];
+        player.questDate = todayKey;
+        savePlayer();
+    }
 
     function updatePlayerStatus() {
         document.getElementById("player-level").textContent = player.level;
@@ -100,43 +113,16 @@ document.addEventListener("DOMContentLoaded", function () {
             player.completedQuests;
     }
 
-    updatePlayerStatus();
-
-    const questRewards = {
-        read: 20,
-        learn: 15,
-        reflect: 15
-    };
-
-    const today = new Date();
-
-    const todayKey = today.getFullYear() + "-" +
-        (today.getMonth() + 1) + "-" +
-        today.getDate();
-
-    if (!Array.isArray(player.completedToday)) {
-        player.completedToday = [];
-    }
-
-    if (player.questDate !== todayKey) {
-        player.completedToday = [];
-        player.questDate = todayKey;
-        savePlayer();
-    }
-
-    window.completeQuest = function(questId) {
+    window.completeQuest = function (questId) {
         if (!(questId in questRewards)) return;
 
-        if (player.completedToday.includes(questId)) {
-            return;
-        }
+        if (player.completedToday.includes(questId)) return;
 
         player.completedToday.push(questId);
         player.completedQuests++;
 
         addXP(questRewards[questId]);
-
-        updatePlayerStatus();
+        savePlayer();
 
         const button = document.querySelector(
             'button[onclick="completeQuest(\'' + questId + '\')"]'
@@ -148,8 +134,16 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     };
 
+    window.addTestXP = function () {
+        addXP(50);
+    };
+
     document.querySelectorAll(".quest-card button").forEach(button => {
-        const match = button.getAttribute("onclick").match(/'([^']+)'/);
+        const onclick = button.getAttribute("onclick");
+
+        if (!onclick) return;
+
+        const match = onclick.match(/'([^']+)'/);
 
         if (match && player.completedToday.includes(match[1])) {
             button.textContent = "Completed ✓";
