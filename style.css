@@ -118,6 +118,61 @@ main {
     border-radius: 20px;
 }
 
+/* DAILY QUEST DESIGN */
+
+.daily-quests {
+    margin: 25px 15px;
+    padding: 20px;
+    background: #181818;
+    border: 1px solid #b89545;
+    border-radius: 16px;
+}
+
+.daily-quests h2 {
+    color: #d4af5e;
+    text-align: center;
+    margin-bottom: 20px;
+    letter-spacing: 2px;
+}
+
+.quest-card {
+    background: #222222;
+    border: 1px solid #8f7138;
+    border-radius: 12px;
+    padding: 18px;
+    margin-bottom: 15px;
+}
+
+.quest-card h3 {
+    color: #d4af5e;
+    margin-bottom: 10px;
+}
+
+.quest-card p {
+    color: #d0c9bb;
+    font-size: 14px;
+    line-height: 1.5;
+    margin-bottom: 12px;
+}
+
+.quest-card span {
+    display: block;
+    color: #d4af5e;
+    font-weight: bold;
+    margin-bottom: 12px;
+}
+
+.quest-card button {
+    width: 100%;
+    padding: 12px;
+    background: #b89545;
+    color: #101010;
+    border: none;
+    border-radius: 8px;
+    font-weight: bold;
+    font-size: 15px;
+}
+
 .player-stats {
     display: flex;
     justify-content: space-around;
