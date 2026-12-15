@@ -2,301 +2,262 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#101827">
-    <meta name="description" content="Bible Quest - Learn, explore, and grow through God's Word.">
-    <title>Bible Quest | Divine RPG</title>
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101827">
+  <meta name="description" content="Bible Quest - Read, explore, and grow through God's Word.">
+  <title>Bible Quest | Divine RPG</title>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-icon">✦</div>
+    <div><h1>BIBLE QUEST</h1><p>YOUR JOURNEY THROUGH GOD'S WORD</p></div>
+  </div>
+  <div class="top-level"><span>LEVEL</span><strong id="top-level">1</strong></div>
+</header>
 
-    <header class="topbar">
-        <div class="brand">
-            <div class="brand-icon">✦</div>
-            <div>
-                <h1>BIBLE QUEST</h1>
-                <p>YOUR JOURNEY THROUGH GOD'S WORD</p>
-            </div>
-        </div>
+<main class="app-container">
 
-        <div class="top-level">
-            <span>LEVEL</span>
-            <strong id="top-level">1</strong>
-        </div>
-    </header>
+<section id="dashboard" class="page active">
+  <div class="hero">
+    <p class="eyebrow">WELCOME, ADVENTURER</p>
+    <h2>Discover the Word.<br>Grow in Wisdom.</h2>
+    <p class="hero-description">Read Scripture, explore its stories, and grow in knowledge through your journey.</p>
+    <button class="primary-button" data-page="bible">OPEN THE HOLY BIBLE →</button>
+  </div>
 
-    <main class="app-container">
-
-        <section id="dashboard" class="page active">
-            <div class="hero">
-                <div class="hero-glow"></div>
-                <p class="eyebrow">WELCOME, ADVENTURER</p>
-                <h2>Your journey<br>begins here.</h2>
-                <p class="hero-description">
-                    Discover the people, stories, places, and teachings of the Bible.
-                </p>
-                <button class="primary-button" data-action="go-library">
-                    EXPLORE THE LIBRARY <span>→</span>
-                </button>
-            </div>
-
-            <section class="panel player-panel">
-                <div class="section-heading">
-                    <div>
-                        <p class="eyebrow">YOUR PROFILE</p>
-                        <h2>Player Status</h2>
-                    </div>
-                    <span class="rank-badge" id="player-rank">SEEKER</span>
-                </div>
-
-                <div class="player-level-row">
-                    <div class="level-emblem">
-                        <span>LVL</span>
-                        <strong id="player-level">1</strong>
-                    </div>
-                    <div class="player-info">
-                        <h3>Adventurer</h3>
-                        <p id="rank-description">Your adventure is just beginning.</p>
-                    </div>
-                </div>
-
-                <div class="xp-details">
-                    <span>Experience Points</span>
-                    <strong id="player-xp">0 / 100 XP</strong>
-                </div>
-                <div class="progress-track">
-                    <div id="xp-progress" class="progress-fill"></div>
-                </div>
-
-                <div class="stats-grid">
-                    <div class="stat-box">
-                        <strong id="completed-count">0</strong>
-                        <span>Lessons Completed</span>
-                    </div>
-                    <div class="stat-box">
-                        <strong id="quiz-count">0</strong>
-                        <span>Quizzes Passed</span>
-                    </div>
-                    <div class="stat-box">
-                        <strong id="streak-count">0</strong>
-                        <span>Day Streak</span>
-                    </div>
-                </div>
-            </section>
-
-            <section class="panel">
-                <div class="section-heading">
-                    <div>
-                        <p class="eyebrow">YOUR DAILY MISSION</p>
-                        <h2>Daily Quests</h2>
-                    </div>
-                    <span class="small-label" id="quest-date">TODAY</span>
-                </div>
-
-                <div id="daily-quest-list"></div>
-            </section>
-
-            <section class="panel">
-                <div class="section-heading">
-                    <div>
-                        <p class="eyebrow">KEEP LEARNING</p>
-                        <h2>Continue Your Journey</h2>
-                    </div>
-                </div>
-                <div id="continue-lesson"></div>
-            </section>
-
-            <section class="panel">
-                <div class="section-heading">
-                    <div>
-                        <p class="eyebrow">YOUR MILESTONES</p>
-                        <h2>Achievements</h2>
-                    </div>
-                    <button class="text-button" data-page="achievements">VIEW ALL</button>
-                </div>
-                <div id="dashboard-achievements" class="achievement-preview"></div>
-            </section>
-        </section>
-
-        <section id="library" class="page">
-            <div class="page-heading">
-                <p class="eyebrow">KNOWLEDGE IS YOUR REWARD</p>
-                <h2>Bible Library</h2>
-                <p>Explore lessons about Scripture, history, people, and places.</p>
-            </div>
-
-            <input
-                type="search"
-                id="lesson-search"
-                class="search-input"
-                placeholder="Search lessons, people, or topics..."
-                autocomplete="off"
-            >
-
-            <div class="filter-row">
-                <button class="filter-button active" data-filter="all">All</button>
-                <button class="filter-button" data-filter="available">Available</button>
-                <button class="filter-button" data-filter="completed">Completed</button>
-                <button class="filter-button" data-filter="favorites">Favorites</button>
-            </div>
-
-            <div id="lesson-list" class="lesson-list"></div>
-        </section>
-
-        <section id="lesson" class="page">
-            <button class="back-button" data-action="back-library">← BACK TO LIBRARY</button>
-            <article id="lesson-content" class="panel lesson-content"></article>
-        </section>
-
-        <section id="quiz" class="page">
-            <button class="back-button" data-action="back-lesson">← BACK TO LESSON</button>
-            <div id="quiz-content" class="panel quiz-content"></div>
-        </section>
-
-        <section id="journal" class="page">
-            <div class="page-heading">
-                <p class="eyebrow">THOUGHTS AND REFLECTIONS</p>
-                <h2>My Journal</h2>
-                <p>Write down what you learn and how you can apply it.</p>
-            </div>
-
-            <section class="panel">
-                <label for="journal-title">Entry Title</label>
-                <input
-                    type="text"
-                    id="journal-title"
-                    class="form-input"
-                    placeholder="What did you learn today?"
-                    maxlength="80"
-                >
-
-                <label for="journal-reference">Bible Reference (optional)</label>
-                <input
-                    type="text"
-                    id="journal-reference"
-                    class="form-input"
-                    placeholder="Example: Luke 7:22"
-                    maxlength="80"
-                >
-
-                <label for="journal-text">Your Reflection</label>
-                <textarea
-                    id="journal-text"
-                    class="form-textarea"
-                    placeholder="Write your thoughts here..."
-                    rows="6"
-                    maxlength="3000"
-                ></textarea>
-
-                <button class="primary-button full-button" data-action="save-journal">
-                    SAVE REFLECTION
-                </button>
-            </section>
-
-            <section class="panel">
-                <div class="section-heading">
-                    <div>
-                        <p class="eyebrow">YOUR PERSONAL NOTES</p>
-                        <h2>Saved Entries</h2>
-                    </div>
-                    <span id="journal-count" class="small-label">0 ENTRIES</span>
-                </div>
-                <div id="journal-list"></div>
-            </section>
-        </section>
-
-        <section id="achievements" class="page">
-            <div class="page-heading">
-                <p class="eyebrow">EVERY STEP COUNTS</p>
-                <h2>Achievements</h2>
-                <p>Earn recognition as you continue your Bible learning journey.</p>
-            </div>
-            <section class="panel">
-                <div id="achievement-list" class="achievement-list"></div>
-            </section>
-        </section>
-
-        <section id="settings" class="page">
-            <div class="page-heading">
-                <p class="eyebrow">YOUR ADVENTURE</p>
-                <h2>Settings</h2>
-                <p>Manage your saved game data.</p>
-            </div>
-
-            <section class="panel">
-                <h3>Game Progress</h3>
-                <p class="muted">
-                    Your progress is saved in this browser on this device.
-                </p>
-                <button class="secondary-button full-button" data-action="export-data">
-                    EXPORT MY PROGRESS
-                </button>
-                <button class="danger-button full-button" data-action="reset-data">
-                    RESET ALL PROGRESS
-                </button>
-                <p class="tiny-note">
-                    Resetting will permanently erase your saved levels, XP,
-                    completed lessons, favorites, and journal entries.
-                </p>
-            </section>
-
-            <section class="panel">
-                <h3>About Bible Quest</h3>
-                <p class="muted">
-                    Bible Quest is a personal Bible learning companion.
-                    Its lessons are designed to help you explore Scripture
-                    and understand its historical and literary context.
-                </p>
-                <p class="tiny-note">
-                    Always read the biblical passages themselves.
-                    Lesson summaries are learning aids, not replacements
-                    for the Bible.
-                </p>
-            </section>
-        </section>
-
-    </main>
-
-    <nav class="bottom-nav">
-        <button class="nav-button active" data-page="dashboard">
-            <span>⌂</span>
-            <small>Home</small>
-        </button>
-        <button class="nav-button" data-page="library">
-            <span>▤</span>
-            <small>Library</small>
-        </button>
-        <button class="nav-button" data-page="journal">
-            <span>✎</span>
-            <small>Journal</small>
-        </button>
-        <button class="nav-button" data-page="achievements">
-            <span>◇</span>
-            <small>Awards</small>
-        </button>
-        <button class="nav-button" data-page="settings">
-            <span>⚙</span>
-            <small>Settings</small>
-        </button>
-    </nav>
-
-    <div id="level-up-popup" class="popup-overlay">
-        <div class="popup-card">
-            <div class="popup-symbol">✦</div>
-            <p class="eyebrow">A NEW MILESTONE</p>
-            <h2>LEVEL UP!</h2>
-            <p>You have reached</p>
-            <strong id="new-level">LEVEL 2</strong>
-            <p class="popup-message">Keep growing in knowledge and wisdom, Adventurer.</p>
-            <button class="primary-button full-button" data-action="close-levelup">
-                CONTINUE
-            </button>
-        </div>
+  <section class="panel">
+    <div class="section-heading">
+      <div><p class="eyebrow">YOUR PROFILE</p><h2>Player Status</h2></div>
+      <span class="rank-badge" id="player-rank">SEEKER</span>
     </div>
+    <div class="player-level-row">
+      <div class="level-emblem"><span>LVL</span><strong id="player-level">1</strong></div>
+      <div class="player-info"><h3>Adventurer</h3><p id="rank-description">Your journey is just beginning.</p></div>
+    </div>
+    <div class="xp-details"><span>Experience Points</span><strong id="player-xp">0 / 100 XP</strong></div>
+    <div class="progress-track"><div id="xp-progress" class="progress-fill"></div></div>
+    <div class="stats-grid">
+      <div class="stat-box"><strong id="read-count">0</strong><span>Chapters Read</span></div>
+      <div class="stat-box"><strong id="bookmark-count">0</strong><span>Bookmarks</span></div>
+      <div class="stat-box"><strong id="streak-count">0</strong><span>Day Streak</span></div>
+    </div>
+  </section>
 
-    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <section class="panel">
+    <p class="eyebrow">CONTINUE YOUR JOURNEY</p>
+    <h2>Continue Reading</h2>
+    <div id="continue-reading"></div>
+  </section>
 
-    <script src="script.js"></script>
+  <section class="panel">
+    <p class="eyebrow">YOUR DAILY MISSION</p>
+    <h2>Daily Study</h2>
+    <div id="daily-quest-list"></div>
+  </section>
+
+  <section class="panel">
+    <p class="eyebrow">YOUR MILESTONES</p>
+    <h2>Achievements</h2>
+    <div id="dashboard-achievements"></div>
+    <button class="text-button" data-page="achievements">VIEW ALL ACHIEVEMENTS →</button>
+  </section>
+</section>
+
+<section id="bible" class="page">
+  <div class="page-heading">
+    <p class="eyebrow">THE WORD OF GOD</p>
+    <h2>Holy Bible</h2>
+    <p>Read the Old and New Testament, one chapter at a time.</p>
+  </div>
+
+  <section class="panel">
+    <div class="translation-label">WORLD ENGLISH BIBLE · WEB</div>
+    <label for="testament-select">Testament</label>
+    <select id="testament-select" class="form-input">
+      <option value="OT">Old Testament</option>
+      <option value="NT">New Testament</option>
+    </select>
+    <label for="book-select">Book</label>
+    <select id="book-select" class="form-input"></select>
+    <label for="chapter-select">Chapter</label>
+    <select id="chapter-select" class="form-input"></select>
+    <button class="primary-button full-button" id="load-chapter">READ CHAPTER</button>
+  </section>
+
+  <section class="panel">
+    <p class="eyebrow">FIND A PASSAGE</p>
+    <h3>Search Scripture</h3>
+    <p class="muted">Enter a reference, for example John 3:16 or Psalm 23.</p>
+    <div class="search-row">
+      <input id="bible-search" class="form-input" type="search" placeholder="Enter Bible reference">
+      <button class="secondary-button" id="search-bible">SEARCH</button>
+    </div>
+  </section>
+
+  <section class="panel reader-panel">
+    <div class="reader-heading">
+      <div><p class="eyebrow">SCRIPTURE READER</p><h2 id="reader-title">Select a chapter</h2></div>
+      <span class="small-label">WEB</span>
+    </div>
+    <div id="bible-content" class="bible-content">
+      <p class="empty-state">Choose a book and chapter to begin reading.</p>
+    </div>
+    <div class="chapter-controls">
+      <button class="secondary-button" id="previous-chapter">← PREVIOUS</button>
+      <button class="secondary-button" id="next-chapter">NEXT →</button>
+    </div>
+    <p class="tiny-note">Select a verse to bookmark it. Your bookmarks are saved on this device.</p>
+  </section>
+
+  <section class="panel">
+    <p class="eyebrow">YOUR SAVED SCRIPTURE</p>
+    <h2>Bookmarks</h2>
+    <div id="bookmark-list"></div>
+  </section>
+</section>
+
+<section id="explorer" class="page">
+  <div class="page-heading">
+    <p class="eyebrow">DISCOVER THE SCRIPTURES</p>
+    <h2>Bible Explorer</h2>
+    <p>Explore important people, places, events, and teachings.</p>
+  </div>
+  <div class="panel">
+    <input id="explorer-search" class="form-input" type="search" placeholder="Search people, places, events...">
+    <div id="explorer-list"></div>
+  </div>
+</section>
+
+<section id="timeline" class="page">
+  <div class="page-heading">
+    <p class="eyebrow">FROM BEGINNING TO NEW CREATION</p>
+    <h2>Bible Timeline</h2>
+    <p>Explore major events in the biblical story.</p>
+  </div>
+  <div class="panel"><div id="timeline-list"></div></div>
+</section>
+
+<section id="codex" class="page">
+  <div class="page-heading">
+    <p class="eyebrow">KNOWLEDGE ARCHIVE</p>
+    <h2>Knowledge Codex</h2>
+    <p>Learn about Bible terms, themes, people, and important concepts.</p>
+  </div>
+  <div class="panel">
+    <input id="codex-search" class="form-input" type="search" placeholder="Search the Codex...">
+    <div id="codex-list"></div>
+  </div>
+</section>
+
+<section id="daily" class="page">
+  <div class="page-heading">
+    <p class="eyebrow">BUILD YOUR DAILY HABIT</p>
+    <h2>Daily Study</h2>
+    <p>Take time to read, understand, and reflect on Scripture.</p>
+  </div>
+  <div class="panel">
+    <p class="eyebrow">TODAY'S READING</p>
+    <h2 id="daily-reading-title">Genesis 1</h2>
+    <p id="daily-reading-description">Begin with the account of creation.</p>
+    <button class="primary-button full-button" id="open-daily-reading">OPEN TODAY'S READING</button>
+    <button class="secondary-button full-button" id="complete-daily-reading">MARK AS READ · +20 XP</button>
+  </div>
+  <div class="panel">
+    <p class="eyebrow">REFLECTION</p>
+    <h3>Think about what you read</h3>
+    <p class="muted">What did you learn? What question came to mind? How can you apply it?</p>
+    <button class="secondary-button full-button" data-page="journal">OPEN MY JOURNAL</button>
+  </div>
+</section>
+
+<section id="library" class="page">
+  <div class="page-heading">
+    <p class="eyebrow">LEARN AND UNDERSTAND</p>
+    <h2>Study Lessons</h2>
+    <p>Short guides that help you understand the Bible passages.</p>
+  </div>
+  <input id="lesson-search" class="form-input" type="search" placeholder="Search lessons...">
+  <div id="lesson-list"></div>
+</section>
+
+<section id="lesson" class="page">
+  <button class="back-button" data-page="library">← BACK TO LESSONS</button>
+  <article id="lesson-content" class="panel"></article>
+</section>
+
+<section id="quiz" class="page">
+  <button class="back-button" data-action="back-lesson">← BACK TO LESSON</button>
+  <div id="quiz-content" class="panel"></div>
+</section>
+
+<section id="journal" class="page">
+  <div class="page-heading">
+    <p class="eyebrow">THOUGHTS AND REFLECTIONS</p>
+    <h2>My Journal</h2>
+    <p>Write down what you learn and how you can apply it.</p>
+  </div>
+  <section class="panel">
+    <label for="journal-title">Entry Title</label>
+    <input id="journal-title" class="form-input" placeholder="What did you learn today?" maxlength="80">
+    <label for="journal-reference">Bible Reference</label>
+    <input id="journal-reference" class="form-input" placeholder="Example: Luke 7:22" maxlength="80">
+    <label for="journal-text">Your Reflection</label>
+    <textarea id="journal-text" class="form-textarea" rows="6" maxlength="3000" placeholder="Write your thoughts here..."></textarea>
+    <button class="primary-button full-button" data-action="save-journal">SAVE REFLECTION</button>
+  </section>
+  <section class="panel">
+    <div class="section-heading"><h2>Saved Entries</h2><span id="journal-count" class="small-label">0 ENTRIES</span></div>
+    <div id="journal-list"></div>
+  </section>
+</section>
+
+<section id="achievements" class="page">
+  <div class="page-heading"><p class="eyebrow">EVERY STEP COUNTS</p><h2>Achievements</h2></div>
+  <section class="panel"><div id="achievement-list"></div></section>
+</section>
+
+<section id="settings" class="page">
+  <div class="page-heading"><p class="eyebrow">YOUR ADVENTURE</p><h2>Settings</h2></div>
+  <section class="panel">
+    <h3>Game Progress</h3>
+    <p class="muted">Your progress is saved in this browser on this device.</p>
+    <button class="secondary-button full-button" data-action="export-data">EXPORT MY PROGRESS</button>
+    <button class="danger-button full-button" data-action="reset-data">RESET ALL PROGRESS</button>
+  </section>
+  <section class="panel">
+    <h3>About the Bible Text</h3>
+    <p class="muted">The reader uses the World English Bible (WEB), a public-domain English translation.</p>
+    <p class="tiny-note">Bible text is retrieved online. An internet connection is required to load chapters.</p>
+    <a class="text-link" href="https://ebible.org/web/" target="_blank" rel="noopener">Official WEB Bible source ↗</a>
+  </section>
+</section>
+
+</main>
+
+<nav class="bottom-nav">
+  <button class="nav-button active" data-page="dashboard"><span>⌂</span><small>Home</small></button>
+  <button class="nav-button" data-page="bible"><span>📖</span><small>Bible</small></button>
+  <button class="nav-button" data-page="explorer"><span>✧</span><small>Explore</small></button>
+  <button class="nav-button" data-page="daily"><span>☀</span><small>Study</small></button>
+  <button class="nav-button" data-page="journal"><span>✎</span><small>Journal</small></button>
+  <button class="nav-button" data-page="settings"><span>⚙</span><small>More</small></button>
+</nav>
+
+<div id="level-up-popup" class="popup-overlay">
+  <div class="popup-card">
+    <div class="popup-symbol">✦</div>
+    <p class="eyebrow">A NEW MILESTONE</p>
+    <h2>LEVEL UP!</h2>
+    <p>You have reached</p>
+    <strong id="new-level">LEVEL 2</strong>
+    <button class="primary-button full-button" data-action="close-levelup">CONTINUE</button>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script src="script.js"></script>
 </body>
 </html>
