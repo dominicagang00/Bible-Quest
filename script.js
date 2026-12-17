@@ -1,1265 +1,980 @@
-
-/* =========================================
+/* =========================================================
    BIBLE QUEST 3.0 - DIVINE RPG
-   ESV BIBLE EDITION
-========================================= */
+   ESV EDITION | Stable single-file application script
+   Keeps existing localStorage key and Cloudflare Worker URL.
+========================================================= */
 
-document.addEventListener("DOMContentLoaded", () => {
-    "use strict";
+(() => {
+  "use strict";
 
+  document.addEventListener("DOMContentLoaded", () => {
     const STORAGE_KEY = "bibleQuestDivineRPG";
     const ESV_PROXY_URL = "https://bible-quest-esv.dominicagang00.workers.dev";
-
-    const $ = (selector) => document.querySelector(selector);
-    const $$ = (selector) => [...document.querySelectorAll(selector)];
+    const $ = (selector, root = document) => root.querySelector(selector);
+    const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 
     const BOOKS = [
-        ["Genesis", 50], ["Exodus", 40], ["Leviticus", 27],
-        ["Numbers", 36], ["Deuteronomy", 34], ["Joshua", 24],
-        ["Judges", 21], ["Ruth", 4], ["1 Samuel", 31],
-        ["2 Samuel", 24], ["1ki90 Kings", 22], ["2 Kings", 25],
-        ["1 Chronicles", 29], ["2 Chronicles", 36], ["Ezra", 10],
-        ["Nehemiah", 13], ["Esther", 10], ["Job", 42],
-        ["Psalms", 150], ["Proverbs", 31], ["Ecclesiastes", 12],
-        ["Song of Solomon", 8], ["Isaiah", 66], ["Jeremiah", 52],
-        ["Lamentations", 5], ["Ezekiel", 48], ["Daniel", 12],
-        ["Hosea", 14], ["Joel", 3], ["Amos", 9],
-        ["Obadiah", 1], ["Jonah", 4], ["Micah", 7],
-        ["Nahum", 3], ["Habakkuk", 3], ["Zephaniah", 3],
-        ["Haggai", 2], ["Zechariah", 14], ["Malachi", 4],
-        ["Matthew", 28], ["Mark", 16], ["Luke", 24],
-        ["John", 21], ["Acts", 28], ["Romans", 16],
-        ["1 Corinthians", 16], ["2 Corinthians", 13],
-        ["Galatians", 6], ["Ephesians", 6], ["Philippians", 4],
-        ["Colossians", 4], ["1 Thessalonians", 5],
-        ["2 Thessalonians", 3], ["1 Timothy", 6],
-        ["2 Timothy", 4], ["Titus", 3], ["Philemon", 1],
-        ["Hebrews", 13], ["James", 5], ["1 Peter", 5],
-        ["2 Peter", 3], ["1 John", 5], ["2 John", 1],
-        ["3 John", 1], ["Jude", 1], ["Revelation", 22]
-    ];
-
-    const LESSONS = [
-        {
-            id: "faith",
-            title: "Understanding Faith",
-            category: "Foundations",
-            description: "Discover what biblical faith means and how to live by it.",
-            reference: "Hebrews 11:1",
-            content: "Faith is more than believing that God exists. It means trusting Him, relying on His promises, and living according to His Word even when we cannot see the outcome.",
-            question: "According to Hebrews 11:1, faith is the assurance of what?",
-            choices: [
-                "Things hoped for",
-                "Earthly success",
-                "Personal achievements",
-                "Material possessions"
-            ],
-            answer: 0,
-            explanation: "Hebrews 11:1 describes faith as the assurance of things hoped for and the conviction of things not seen."
-        },
-        {
-            id: "prayer",
-            title: "The Power of Prayer",
-            category: "Spiritual Growth",
-            description: "Learn why prayer is an essential part of your relationship with God.",
-            reference: "Philippians 4:6-7",
-            content: "Prayer is an opportunity to communicate with God. We bring our requests, concerns, gratitude, and worship to Him. Prayer is not just asking for things. It is also learning to trust Him.",
-            question: "What should we do instead of being anxious?",
-            choices: [
-                "Ignore every problem",
-                "Pray with thanksgiving",
-                "Rely only on ourselves",
-                "Avoid difficult situations"
-            ],
-            answer: 1,
-            explanation: "Philippians 4:6 encourages believers to bring their requests to God through prayer and thanksgiving."
-        },
-        {
-            id: "obedience",
-            title: "Walking in Obedience",
-            category: "Christian Living",
-            description: "Understand the importance of obeying God's Word.",
-            reference: "John 14:15",
-            content: "Obedience is an expression of love for God. It means taking His instructions seriously and allowing His Word to shape our decisions, actions, and character.",
-            question: "According to John 14:15, what does Jesus connect with loving Him?",
-            choices: [
-                "Fame",
-                "Wealth",
-                "Keeping His commandments",
-                "Popularity"
-            ],
-            answer: 2,
-            explanation: "Jesus teaches that love for Him is connected with keeping His commandments."
-        },
-        {
-            id: "forgiveness",
-            title: "Learning to Forgive",
-            category: "Christian Living",
-            description: "Explore the biblical teaching about forgiveness.",
-            reference: "Ephesians 4:32",
-            content: "Forgiveness reflects the grace God has shown us. It does not mean pretending that hurt never happened. It means choosing not to hold on to bitterness and seeking to respond with grace.",
-            question: "What attitude does Ephesians 4:32 encourage?",
-            choices: [
-                "Kindness and forgiveness",
-                "Revenge",
-                "Pride",
-                "Resentment"
-            ],
-            answer: 0,
-            explanation: "Ephesians 4:32 encourages kindness, tenderheartedness, and forgiveness."
-        },
-        {
-            id: "humility",
-            title: "The Heart of Humility",
-            category: "Character",
-            description: "Learn how humility shapes our relationship with God and others.",
-            reference: "James 4:10",
-            content: "Humility means recognizing our dependence on God. It is not thinking that we have no value. It is choosing to put God first and treating others with genuine respect.",
-            question: "What does James 4:10 teach us to do?",
-            choices: [
-                "Promote ourselves",
-                "Humble ourselves before the Lord",
-                "Seek recognition",
-                "Compare ourselves with others"
-            ],
-            answer: 1,
-            explanation: "James 4:10 teaches us to humble ourselves before the Lord."
-        }
-    ];
-
-    const EXPLORER = [
-        {
-            title: "Faith",
-            category: "Biblical Concepts",
-            reference: "Hebrews 11:1",
-            description: "Trusting God and His promises even when the outcome is not yet visible."
-        },
-        {
-            title: "Grace",
-            category: "Biblical Concepts",
-            reference: "Ephesians 2:8-9",
-            description: "God's undeserved favor, received through faith and not earned through our works."
-        },
-        {
-            title: "Repentance",
-            category: "Biblical Concepts",
-            reference: "Acts 3:19",
-            description: "Turning away from sin and turning toward God."
-        },
-        {
-            title: "Wisdom",
-            category: "Biblical Concepts",
-            reference: "Proverbs 9:10",
-            description: "Living with understanding that begins with reverence for the Lord."
-        },
-        {
-            title: "Love",
-            category: "Biblical Concepts",
-            reference: "1 Corinthians 13:4-7",
-            description: "A love marked by patience, kindness, humility, and endurance."
-        },
-        {
-            title: "Salvation",
-            category: "Biblical Concepts",
-            reference: "Romans 10:9",
-            description: "God's saving work through Jesus Christ."
-        }
-    ];
-
-    const TIMELINE = [
-        ["Creation", "God creates the heavens and the earth.", "Genesis 1-2"],
-        ["The Fall", "Humanity disobeys God and sin enters the world.", "Genesis 3"],
-        ["The Flood", "God preserves Noah and his family.", "Genesis 6-9"],
-        ["Abraham", "God makes a covenant with Abraham.", "Genesis 12, 15, 17"],
-        ["Exodus", "God delivers Israel from slavery in Egypt.", "Exodus 1-14"],
-        ["The Kingdom", "Israel experiences the reign of kings including David and Solomon.", "1 Samuel - 1 Kings"],
-        ["The Exile", "Judah is taken into exile.", "2 Kings 24-25"],
-        ["Jesus Christ", "Jesus comes, teaches, dies, and rises again.", "Matthew - John"],
-        ["The Early Church", "The gospel spreads through the work of the apostles.", "Acts"],
-        ["The New Creation", "Scripture describes the final restoration of all things.", "Revelation 21-22"]
-    ];
-
-    const CODEX = [
-        {
-            title: "The Bible",
-            description: "The collection of Old Testament and New Testament writings that form Christian Scripture.",
-            details: "The Bible contains 66 books in the Protestant canon: 39 in the Old Testament and 27 in the New Testament."
-        },
-        {
-            title: "Covenant",
-            description: "A solemn promise or relationship established by God.",
-            details: "Biblical covenants show God's faithfulness and His unfolding plan throughout Scripture."
-        },
-        {
-            title: "Gospel",
-            description: "The good news about Jesus Christ.",
-            details: "The gospel centers on Jesus' life, death, resurrection, and the salvation offered through Him."
-        },
-        {
-            title: "Disciple",
-            description: "A learner and follower of Jesus.",
-            details: "A disciple follows Jesus, learns His teachings, and seeks to live according to His example."
-        },
-        {
-            title: "Holy Spirit",
-            description: "The Spirit of God, who works in and among believers.",
-            details: "The New Testament describes the Holy Spirit as our helper, teacher, and guide."
-        },
-        {
-            title: "Kingdom of God",
-            description: "God's reign and rule.",
-            details: "Jesus frequently taught about the Kingdom of God and called people to respond to it."
-        }
-    ];
-
-    const DAILY_STUDIES = [
-        {
-            title: "Trusting God",
-            reference: "Proverbs 3:5-6",
-            focus: "Trust God with your decisions instead of relying only on your own understanding.",
-            reflection: "What is one area of your life where you need to trust God more?",
-            prayer: "Lord, help me trust You with my decisions and acknowledge You in everything I do."
-        },
-        {
-            title: "Finding Strength in God",
-            reference: "Isaiah 40:31",
-            focus: "God gives strength to those who wait upon Him.",
-            reflection: "Where do you feel tired or discouraged, and how can you bring that to God?",
-            prayer: "Father, renew my strength and teach me to depend on You."
-        },
-        {
-            title: "A Heart of Gratitude",
-            reference: "1 Thessalonians 5:18",
-            focus: "Practice gratitude in every circumstance.",
-            reflection: "What are three things you can thank God for today?",
-            prayer: "Lord, give me a grateful heart even during difficult seasons."
-        },
-        {
-            title: "Walking in Love",
-            reference: "1 Corinthians 13:4-7",
-            focus: "Let love shape how you treat the people around you.",
-            reflection: "How can you show patience and kindness to someone today?",
-            prayer: "God, help me reflect Your love through my words and actions."
-        },
-        {
-            title: "Peace in Difficult Times",
-            reference: "Philippians 4:6-7",
-            focus: "Bring your worries to God through prayer.",
-            reflection: "What concern can you surrender to God today?",
-            prayer: "Lord, guard my heart and mind with Your peace."
-        },
-        {
-            title: "Choosing Humility",
-            reference: "James 4:10",
-            focus: "Put God first and approach others with humility.",
-            reflection: "Is there an area where pride is affecting your decisions?",
-            prayer: "Father, teach me to walk humbly before You."
-        },
-        {
-            title: "Living with Purpose",
-            reference: "Colossians 3:23",
-            focus: "Do your work wholeheartedly as an act of service to the Lord.",
-            reflection: "How can you honor God through your responsibilities today?",
-            prayer: "Lord, help me serve You faithfully in everything I do."
-        }
+      ["Genesis",50],["Exodus",40],["Leviticus",27],["Numbers",36],["Deuteronomy",34],
+      ["Joshua",24],["Judges",21],["Ruth",4],["1 Samuel",31],["2 Samuel",24],
+      ["1 Kings",22],["2 Kings",25],["1 Chronicles",29],["2 Chronicles",36],["Ezra",10],
+      ["Nehemiah",13],["Esther",10],["Job",42],["Psalms",150],["Proverbs",31],
+      ["Ecclesiastes",12],["Song of Solomon",8],["Isaiah",66],["Jeremiah",52],
+      ["Lamentations",5],["Ezekiel",48],["Daniel",12],["Hosea",14],["Joel",3],
+      ["Amos",9],["Obadiah",1],["Jonah",4],["Micah",7],["Nahum",3],["Habakkuk",3],
+      ["Zephaniah",3],["Haggai",2],["Zechariah",14],["Malachi",4],["Matthew",28],
+      ["Mark",16],["Luke",24],["John",21],["Acts",28],["Romans",16],
+      ["1 Corinthians",16],["2 Corinthians",13],["Galatians",6],["Ephesians",6],
+      ["Philippians",4],["Colossians",4],["1 Thessalonians",5],["2 Thessalonians",3],
+      ["1 Timothy",6],["2 Timothy",4],["Titus",3],["Philemon",1],["Hebrews",13],
+      ["James",5],["1 Peter",5],["2 Peter",3],["1 John",5],["2 John",1],
+      ["3 John",1],["Jude",1],["Revelation",22]
     ];
 
     const DEFAULT_PLAYER = {
-        name: "Bible Explorer",
-        xp: 0,
-        level: 1,
-        streak: 0,
-        lastStudyDate: "",
-        bookmarks: [],
-        journal: [],
-        completedLessons: [],
-        completedQuizzes: [],
-        completedDaily: [],
-        readChapters: [],
-        achievements: []
+      name: "Bible Explorer", xp: 0, level: 1, streak: 0, lastStudyDate: "",
+      bookmarks: [], journal: [], completedLessons: [], completedQuizzes: [],
+      completedDaily: [], readChapters: [], achievements: []
     };
 
+    const DAILY_STUDIES = [
+      {title:"Trusting God",reference:"Proverbs 3:5-6",description:"Trust in the Lord with all your heart. Learn to depend on God's wisdom instead of relying only on your own understanding.",reflection:"What area of your life do you need to surrender to God today?"},
+      {title:"Finding Strength in God",reference:"Isaiah 40:31",description:"God gives strength to those who wait on Him. Even when you feel tired, He can renew your strength.",reflection:"Where do you need God's strength in your life right now?"},
+      {title:"A Heart of Gratitude",reference:"1 Thessalonians 5:18",description:"Gratitude helps us recognize God's goodness in every season, even when life is difficult.",reflection:"What are three things you can thank God for today?"},
+      {title:"Walking in Love",reference:"1 Corinthians 13:4-7",description:"Biblical love is patient, kind, and selfless. We are called to show this kind of love to others.",reflection:"How can you show genuine love to someone today?"},
+      {title:"Peace in Difficult Times",reference:"Philippians 4:6-7",description:"Bring your concerns to God through prayer and thanksgiving instead of being consumed by worry.",reflection:"What worry can you bring to God in prayer today?"},
+      {title:"Choosing Humility",reference:"James 4:10",description:"Humility means recognizing our need for God and treating others with grace and respect.",reflection:"How can you practice humility in your words and actions?"},
+      {title:"Living with Purpose",reference:"Colossians 3:23",description:"Whatever you do, do it wholeheartedly as an act of service to the Lord.",reflection:"How can you honor God through your responsibilities today?"}
+    ];
+
+    const LESSONS = [
+      {title:"Understanding Faith",category:"Foundations",description:"Discover what biblical faith means and why it matters.",reference:"Hebrews 11:1",content:"Faith is trusting God's character and believing His promises even when we cannot see the outcome. Biblical faith is confidence in who God is and what He has said.",question:"According to Hebrews 11:1, what is faith?",choices:["Believing only what we can see","Confidence in what we hope for and assurance about what we do not see","Never experiencing difficulties","Depending only on ourselves"],answer:1,explanation:"Hebrews 11:1 describes faith as confidence in what we hope for and assurance about what we do not see."},
+      {title:"The Power of Prayer",category:"Spiritual Growth",description:"Learn why prayer is essential in our relationship with God.",reference:"Philippians 4:6-7",content:"Prayer is communication with God. We bring our requests, gratitude, fears, and questions to Him. Prayer is also worship, listening, and building a relationship with God.",question:"What should we bring to God in prayer?",choices:["Only our successes","Only our biggest problems","Our requests with thanksgiving","Nothing unless we are perfect"],answer:2,explanation:"Philippians 4:6 encourages us to present our requests to God with thanksgiving."},
+      {title:"Walking in Obedience",category:"Christian Living",description:"Understand how obedience reflects our love for God.",reference:"John 14:15",content:"Obedience is responding to God's Word with trust and action. We do not obey to earn God's love. We obey because we love Him and trust His wisdom.",question:"According to John 14:15, what does love for Jesus lead us to do?",choices:["Ignore His teachings","Keep His commandments","Depend on our own wisdom","Avoid serving others"],answer:1,explanation:"Jesus said that those who love Him will keep His commandments."},
+      {title:"Learning to Forgive",category:"Christian Living",description:"Explore the importance of extending forgiveness to others.",reference:"Ephesians 4:32",content:"God calls us to be kind, compassionate, and forgiving. Forgiveness does not mean pretending wrong actions never happened. It means releasing bitterness and reflecting the grace God has shown us.",question:"Why should Christians forgive others?",choices:["Because God has forgiven us","Because wrongdoing does not matter","Because we should never have boundaries","Because forgiveness makes us superior"],answer:0,explanation:"Ephesians 4:32 tells us to forgive one another, just as God forgave us in Christ."},
+      {title:"The Heart of Humility",category:"Character",description:"Learn to put pride aside and recognize our dependence on God.",reference:"James 4:10",content:"Humility is not thinking that we have no value. It is recognizing that everything we have comes from God. A humble person is willing to learn, serve, admit mistakes, and give God the glory.",question:"What does James 4:10 teach us to do?",choices:["Seek attention","Exalt ourselves","Humble ourselves before the Lord","Compare ourselves with others"],answer:2,explanation:"James 4:10 teaches that when we humble ourselves before the Lord, He will lift us up."}
+    ];
+
+    const EXPLORER = [
+      {title:"Faith",category:"Christian Foundations",description:"Faith means trusting God's character and promises, even when we cannot see the complete picture.",reference:"Hebrews 11:1"},
+      {title:"Grace",category:"The Gospel",description:"Grace is God's undeserved favor. Salvation is a gift received through faith, not something we earn through good works.",reference:"Ephesians 2:8-9"},
+      {title:"Repentance",category:"Spiritual Growth",description:"Repentance involves turning away from sin and turning toward God with a changed heart and direction.",reference:"Acts 3:19"},
+      {title:"Wisdom",category:"Christian Living",description:"True wisdom begins with reverence for the Lord and shapes the way we live.",reference:"Proverbs 9:10"},
+      {title:"Love",category:"Christian Character",description:"Biblical love is patient, kind, humble, and committed to what is good.",reference:"1 Corinthians 13:4-7"},
+      {title:"Salvation",category:"The Gospel",description:"Salvation is God's gift through Jesus Christ. We respond to the good news with faith and confession.",reference:"Romans 10:9"}
+    ];
+
+    const TIMELINE = [
+      ["Creation","God creates the heavens and the earth.","Genesis 1-2"],
+      ["The Fall","Humanity disobeys God and sin enters the world.","Genesis 3"],
+      ["The Flood","God judges the earth and preserves Noah and his family.","Genesis 6-9"],
+      ["Abraham","God calls Abraham and makes a covenant with him.","Genesis 12"],
+      ["The Exodus","God delivers Israel from slavery in Egypt.","Exodus 1-14"],
+      ["The Kingdom","Israel becomes a kingdom under its appointed kings.","1 Samuel 8"],
+      ["The Exile","Judah is taken into exile after persistent disobedience.","2 Kings 24-25"],
+      ["Jesus Christ","Jesus comes, teaches, dies, and rises again.","Matthew 1"],
+      ["The Early Church","The gospel spreads through the work of the apostles.","Acts 2"],
+      ["The New Creation","The Bible concludes with the promise of a new heaven and earth.","Revelation 21-22"]
+    ];
+
+    const CODEX = [
+      {title:"The Bible",description:"The collection of books that make up God's written Word.",details:"The Bible contains 66 books divided into the Old Testament and New Testament. It tells the story of God's relationship with humanity and points to His work of redemption."},
+      {title:"Covenant",description:"A committed relationship established by God.",details:"A covenant is a solemn commitment. Throughout Scripture, God makes covenants that reveal His promises, faithfulness, and plan for His people."},
+      {title:"Gospel",description:"The good news about Jesus Christ.",details:"The gospel is the good news that Jesus Christ died for our sins and was raised from the dead. Through Him, forgiveness and reconciliation with God are offered."},
+      {title:"Disciple",description:"A follower and learner of Jesus.",details:"A disciple follows Jesus, learns from His teaching, grows in obedience, and seeks to reflect His character in everyday life."},
+      {title:"Holy Spirit",description:"The Spirit of God who works in believers.",details:"The Holy Spirit teaches, guides, strengthens, and transforms believers. He helps God's people grow in faith and live according to His Word."},
+      {title:"Kingdom of God",description:"God's rule and reign.",details:"The Kingdom of God refers to God's sovereign rule. Jesus taught about the Kingdom and called people to repent, believe, and live under God's reign."}
+    ];
+
+    const TITLES = {dashboard:"Dashboard",bible:"Bible Reader",daily:"Daily Devotion",lessons:"Lessons",explorer:"Bible Explorer",timeline:"Bible Timeline",codex:"Bible Codex",bookmarks:"Bookmarks",journal:"Journal",achievements:"Achievements",settings:"Settings"};
+
+    function safeArray(value) { return Array.isArray(value) ? value : []; }
     function loadPlayer() {
-        try {
-            const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
-            return {
-                ...DEFAULT_PLAYER,
-                ...saved,
-                bookmarks: Array.isArray(saved.bookmarks) ? saved.bookmarks : [],
-                journal: Array.isArray(saved.journal) ? saved.journal : [],
-                completedLessons: Array.isArray(saved.completedLessons) ? saved.completedLessons : [],
-                completedQuizzes: Array.isArray(saved.completedQuizzes) ? saved.completedQuizzes : [],
-                completedDaily: Array.isArray(saved.completedDaily) ? saved.completedDaily : [],
-                readChapters: Array.isArray(saved.readChapters) ? saved.readChapters : [],
-                achievements: Array.isArray(saved.achievements) ? saved.achievements : []
-            };
-        } catch (error) {
-            console.error("Could not load saved progress:", error);
-            return { ...DEFAULT_PLAYER };
-        }
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+        if (!saved || typeof saved !== "object") return {...DEFAULT_PLAYER};
+        return {
+          ...DEFAULT_PLAYER, ...saved,
+          xp: Math.max(0, Number(saved.xp) || 0),
+          level: Math.max(1, Number(saved.level) || 1),
+          streak: Math.max(0, Number(saved.streak) || 0),
+          bookmarks: safeArray(saved.bookmarks), journal: safeArray(saved.journal),
+          completedLessons: safeArray(saved.completedLessons), completedQuizzes: safeArray(saved.completedQuizzes),
+          completedDaily: safeArray(saved.completedDaily), readChapters: safeArray(saved.readChapters),
+          achievements: safeArray(saved.achievements)
+        };
+      } catch (error) { console.warn("Saved progress could not be read.", error); return {...DEFAULT_PLAYER}; }
     }
 
     let player = loadPlayer();
     let currentBook = "Genesis";
     let currentChapter = 1;
-    let activeLesson = null;
-    let activeQuiz = null;
+    let currentReference = "Genesis 1";
+    let activeDailyIndex = -1;
+    let bibleRequestNumber = 0;
 
     function savePlayer() {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(player));
-        updateDashboard();
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(player)); }
+      catch (error) { console.error("Progress could not be saved:", error); }
     }
-
     function escapeHTML(value) {
-        return String(value ?? "").replace(/[&<>"']/g, char => ({
-            "&": "&amp;",
-            "<": "&lt;",
-            ">": "&gt;",
-            '"': "&quot;",
-            "'": "&#039;"
-        })[char]);
+      return String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+    }
+    function todayKey(date = new Date()) {
+      return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,"0")}-${String(date.getDate()).padStart(2,"0")}`;
+    }
+    function yesterdayKey() { const d = new Date(); d.setDate(d.getDate()-1); return todayKey(d); }
+    function updateStudyStreak() {
+      const today = todayKey();
+      if (player.lastStudyDate === today) return;
+      player.streak = player.lastStudyDate === yesterdayKey() ? player.streak + 1 : 1;
+      player.lastStudyDate = today;
+    }
+    function awardXP(amount, reason = "") {
+      const points = Math.max(0, Number(amount) || 0);
+      if (!points) return;
+      player.xp += points;
+      player.level = Math.floor(player.xp / 100) + 1;
+      savePlayer();
+      updateDashboard();
+      checkAchievements();
+      if (reason) console.info(`Bible Quest: +${points} XP (${reason})`);
     }
 
-    function todayKey() {
-        const date = new Date();
-        return [
-            date.getFullYear(),
-            String(date.getMonth() + 1).padStart(2, "0"),
-            String(date.getDate()).padStart(2, "0")
-        ].join("-");
-    }
-
-    function awardXP(amount) {
-        player.xp += amount;
-        let newLevel = Math.floor(player.xp / 100) + 1;
-
-        if (newLevel > player.level) {
-            player.level = newLevel;
-            alert(`Level Up! You are now Level ${player.level}.`);
-        }
-
-        savePlayer();
-        checkAchievements();
-    }
-
-    function updateStreak() {
-        const today = todayKey();
-
-        if (player.lastStudyDate === today) return;
-
-        if (player.lastStudyDate) {
-            const previous = new Date(player.lastStudyDate + "T00:00:00");
-            const current = new Date(today + "T00:00:00");
-            const difference = Math.round((current - previous) / 86400000);
-
-            player.streak = difference === 1 ? player.streak + 1 : 1;
-        } else {
-            player.streak = 1;
-        }
-
-        player.lastStudyDate = today;
-        savePlayer();
-    }
-
-    function navigate(viewName) {
-        const views = $$(".view");
-        views.forEach(view => view.classList.remove("active"));
-
-        const target = $(`#${viewName}-view`);
-        if (!target) return;
-
-        target.classList.add("active");
-
-        $$(".nav-link").forEach(link => {
-            link.classList.toggle("active", link.dataset.view === viewName);
-        });
-
-        const titles = {
-            dashboard: "Dashboard",
-            bible: "Bible Reader",
-            daily: "Daily Devotion",
-            lessons: "Lessons",
-            explorer: "Bible Explorer",
-            timeline: "Bible Timeline",
-            codex: "Bible Codex",
-            bookmarks: "Bookmarks",
-            journal: "My Journal",
-            achievements: "Achievements",
-            settings: "Settings"
-        };
-
-        $("#page-title").textContent = titles[viewName] || "Bible Quest";
-
-        $("#sidebar")?.classList.remove("open");
-        window.scrollTo({ top: 0, behavior: "smooth" });
-
-        if (viewName === "dashboard") updateDashboard();
-        if (viewName === "bookmarks") renderBookmarks();
-        if (viewName === "journal") renderJournal();
-        if (viewName === "achievements") renderAchievements();
+    function navigate(view) {
+      const target = $(`#${view}-view`);
+      if (!target) { console.warn(`View not found: ${view}`); return; }
+      $$(".view").forEach(section => section.classList.toggle("active", section === target));
+      $$(".nav-link").forEach(link => link.classList.toggle("active", link.dataset.view === view));
+      const title = $("#page-title");
+      if (title) title.textContent = TITLES[view] || "Bible Quest";
+      const sidebar = $("#sidebar");
+      if (sidebar && window.innerWidth <= 900) sidebar.classList.remove("open");
+      if (view === "dashboard") renderDashboard();
+      if (view === "bookmarks") renderBookmarks();
+      if (view === "journal") renderJournal();
+      if (view === "achievements") renderAchievements();
+      if (view === "settings") loadSettings();
     }
 
     function populateBibleBooks() {
-        const select = $("#bible-book");
-        if (!select) return;
-
-        select.innerHTML = BOOKS.map(([name]) =>
-            `<option value="${escapeHTML(name)}">${escapeHTML(name)}</option>`
-        ).join("");
-
-        select.value = currentBook;
-        populateChapters();
+      const select = $("#bible-book");
+      if (!select) return;
+      select.innerHTML = BOOKS.map(([name]) => `<option value="${escapeHTML(name)}">${escapeHTML(name)}</option>`).join("");
+      select.value = currentBook;
+      populateChapters();
     }
-
     function populateChapters() {
-        const select = $("#bible-chapter");
-        if (!select) return;
+      const select = $("#bible-chapter");
+      const book = BOOKS.find(([name]) => name === currentBook);
+      if (!select || !book) return;
+      select.innerHTML = Array.from({length:book[1]}, (_,i) => `<option value="${i+1}">${i+1}</option>`).join("");
+      select.value = String(currentChapter);
+         }     function getReference() { return `${currentBook} ${currentChapter}`; }
 
-        const book = BOOKS.find(item => item[0] === currentBook);
-        const count = book ? book[1] : 1;
-
-        select.innerHTML = Array.from({ length: count }, (_, index) =>
-            `<option value="${index + 1}">${index + 1}</option>`
-        ).join("");
-
-        select.value = String(currentChapter);
+    function parseReference(reference) {
+      const input = String(reference || "").trim().replace(/\s+/g," ");
+      const match = input.match(/^(.+?)\s+(\d+)(?::\d+(?:-\d+)?)?$/);
+      if (!match) return null;
+      const found = BOOKS.find(([name]) => name.toLowerCase() === match[1].toLowerCase());
+      if (!found) return null;
+      const chapter = Number(match[2]);
+      if (chapter < 1 || chapter > found[1]) return null;
+      return {book:found[0],chapter};
     }
 
-    function getReference(book, chapter) {
-        return `${book} ${chapter}`;
+    function showBibleError(message) {
+      const error = $("#bible-error");
+      if (error) { error.textContent = message; error.hidden = false; }
     }
 
-    async function loadChapter(book = currentBook, chapter = currentChapter) {
-        const loading = $("#bible-loading");
-        const errorBox = $("#bible-error");
-        const content = $("#bible-content");
-        const copyright = $("#bible-copyright");
-
-        if (!content) return;
-
-        currentBook = book;
-        currentChapter = Number(chapter);
-
-        const bookData = BOOKS.find(item => item[0] === currentBook);
-
-        if (!bookData || currentChapter < 1 || currentChapter > bookData[1]) {
-            if (errorBox) {
-                errorBox.textContent = "Please select a valid Bible book and chapter.";
-                errorBox.hidden = false;
-            }
-            return;
-        }
-
-        populateBibleBooks();
-
-        if (loading) loading.hidden = false;
-        if (errorBox) errorBox.hidden = true;
-
-        content.innerHTML = "";
-
-        const reference = getReference(currentBook, currentChapter);
-        if ($("#current-reference")) {
-            $("#current-reference").textContent = reference;
-        }
-
-        try {
-            const response = await fetch(
-                `${ESV_PROXY_URL}?q=${encodeURIComponent(reference)}`
-            );
-
-            if (!response.ok) {
-                throw new Error(`Bible service returned status ${response.status}.`);
-            }
-
-            const data = await response.json();
-
-            if (data.error) throw new Error(data.error);
-
-            const passage = data.passages?.[0] || data.text || data.content;
-
-            if (!passage || !String(passage).trim()) {
-                throw new Error("No passage was returned. Please check the reference.");
-            }
-
-            const safePassage = escapeHTML(String(passage));
-            content.innerHTML = `
-                <div class="verse">
-                    ${safePassage.replace(/\n{2,}/g, "</p><p>").replace(/\n/g, "<br>")}
-                </div>
-                <div style="margin-top:20px">
-                    <button class="secondary-button" data-action="bookmark-chapter">
-                        ☆ Bookmark Chapter
-                    </button>
-                </div>
-            `;
-
-            if (copyright) {
-                copyright.textContent =
-                    data.short_copyright ||
-                    data.copyright ||
-                    "Scripture quotations are from the ESV Bible. Copyright notice supplied by the ESV API.";
-            }
-
-            const chapterKey = `${currentBook} ${currentChapter}`;
-
-            if (!player.readChapters.includes(chapterKey)) {
-                player.readChapters.push(chapterKey);
-                awardXP(10);
-            } else {
-                savePlayer();
-            }
-
-            updateStreak();
-            updateDashboard();
-
-        } catch (error) {
-            console.error("Bible loading error:", error);
-
-            if (errorBox) {
-                errorBox.textContent =
-                    "Unable to load this passage. Please check your internet connection and try again. " +
-                    error.message;
-                errorBox.hidden = false;
-            }
-        } finally {
-            if (loading) loading.hidden = true;
-        }
+    function cleanESVText(text) {
+      return String(text || "").replace(/\r/g,"").trim();
     }
 
-    function parseReference(input) {
-        const value = input.trim();
-        const match = value.match(/^(.+?)\s+(\d+)(?::(\d+)(?:-(\d+))?)?$/);
+    async function loadChapter(reference = getReference()) {
+      const query = String(reference || "").trim();
+      if (!query) return;
+      const requestId = ++bibleRequestNumber;
+      const loading = $("#bible-loading");
+      const error = $("#bible-error");
+      const content = $("#bible-content");
+      const heading = $("#current-reference");
+      const copyright = $("#bible-copyright");
+      if (!content) return;
 
-        if (!match) return null;
+      if (loading) { loading.hidden = false; loading.textContent = "Loading Scripture..."; }
+      if (error) { error.hidden = true; error.textContent = ""; }
+      content.innerHTML = "";
+      if (heading) heading.textContent = query;
 
-        const enteredBook = match[1].toLowerCase();
-        const book = BOOKS.find(item => item[0].toLowerCase() === enteredBook);
+      try {
+        const url = `${ESV_PROXY_URL}/?q=${encodeURIComponent(query)}`;
+        const response = await fetch(url, {method:"GET",headers:{Accept:"application/json"}});
+        let data;
 
-        if (!book) return null;
+        try { data = await response.json(); }
+        catch (_) { throw new Error("The Bible service returned an unreadable response."); }
 
-        const chapter = Number(match[2]);
+        if (!response.ok) {
+          const message = data?.error?.message || data?.error || `Request failed (${response.status}).`;
+          throw new Error(typeof message === "string" ? message : `Request failed (${response.status}).`);
+        }
 
-        if (chapter < 1 || chapter > book[1]) return null;
+        if (data?.error) throw new Error(typeof data.error === "string" ? data.error : (data.error.message || "Bible API error."));
 
-        return {
-            book: book[0],
-            chapter
-        };
+        const passageList = Array.isArray(data.passages) ? data.passages : [];
+        const passage = cleanESVText(passageList.join("\n\n") || data.text || data.content || "");
+        if (!passage) throw new Error("No passage was returned. Check the reference and try again.");
+        if (requestId !== bibleRequestNumber) return;
+
+        const canonical = data.canonical || data.query || query;
+        currentReference = canonical;
+
+        const parsed = parseReference(canonical) || parseReference(query);
+        if (parsed) {
+          currentBook = parsed.book;
+          currentChapter = parsed.chapter;
+          populateBibleBooks();
+        }
+
+        content.innerHTML = `<div class="bible-passage"><h2>${escapeHTML(canonical)}</h2><div class="scripture-text">${escapeHTML(passage).replace(/\n/g,"<br>")}</div></div><button class="secondary-button" data-action="bookmark-chapter" data-reference="${escapeHTML(canonical)}">Bookmark Scripture</button>`;
+
+        if (heading) heading.textContent = canonical;
+
+        if (copyright) {
+          copyright.textContent = data.copyright || data.copyrights || "Scripture quotations are from the ESV® Bible (The Holy Bible, English Standard Version®), copyright © 2001 by Crossway, a publishing ministry of Good News Publishers. Used by permission. All rights reserved.";
+          if (!copyright.querySelector("a")) {
+            copyright.innerHTML = `${escapeHTML(copyright.textContent)} <a href="https://www.esv.org" target="_blank" rel="noopener noreferrer">ESV.org</a>`;
+          }
+        }
+
+        if (!player.readChapters.includes(canonical)) {
+          player.readChapters.push(canonical);
+          savePlayer();
+          awardXP(5,"Read Scripture");
+        }
+
+        updateDashboard();
+      } catch (err) {
+        if (requestId !== bibleRequestNumber) return;
+        console.error("Bible Reader error:", err);
+        showBibleError(`Unable to load ${query}. ${err.message || "Please try again."}`);
+      } finally {
+        if (requestId === bibleRequestNumber && loading) loading.hidden = true;
+      }
     }
 
     function searchBible() {
-        const input = $("#bible-search");
-        if (!input || !input.value.trim()) return;
+      const input = $("#bible-search");
+      const query = input?.value.trim();
 
-        const parsed = parseReference(input.value);
+      if (!query) {
+        showBibleError("Enter a Bible reference, such as John 3:16.");
+        return;
+      }
 
-        if (!parsed) {
-            alert("Enter a valid reference, such as John 3 or Psalm 23.");
-            return;
-        }
+      const parsed = parseReference(query);
+      if (!parsed) {
+        showBibleError("Enter a valid Bible reference, such as John 3 or John 3:16. Use the full book name.");
+        return;
+      }
 
-        navigate("bible");
-        loadChapter(parsed.book, parsed.chapter);
+      currentBook = parsed.book;
+      currentChapter = parsed.chapter;
+      populateBibleBooks();
+      navigate("bible");
+      loadChapter(query);
     }
 
-    function changeChapter(direction) {
-        const bookIndex = BOOKS.findIndex(item => item[0] === currentBook);
-        const book = BOOKS[bookIndex];
+    function changeChapter(step) {
+      let index = BOOKS.findIndex(([name]) => name === currentBook);
+      if (index < 0) index = 0;
 
-        currentChapter += direction;
+      currentChapter += step;
 
-        if (currentChapter > book[1]) {
-            if (bookIndex < BOOKS.length - 1) {
-                currentBook = BOOKS[bookIndex + 1][0];
-                currentChapter = 1;
-            } else {
-                currentChapter = book[1];
-            }
+      if (currentChapter > BOOKS[index][1]) {
+        if (index === BOOKS.length-1) {
+          currentChapter = BOOKS[index][1];
+          return;
         }
-
-        if (currentChapter < 1) {
-            if (bookIndex > 0) {
-                currentBook = BOOKS[bookIndex - 1][0];
-                currentChapter = BOOKS[bookIndex - 1][1];
-            } else {
-                currentChapter = 1;
-            }
+        index++;
+        currentBook = BOOKS[index][0];
+        currentChapter = 1;
+      } else if (currentChapter < 1) {
+        if (index === 0) {
+          currentChapter = 1;
+          return;
         }
+        index--;
+        currentBook = BOOKS[index][0];
+        currentChapter = BOOKS[index][1];
+      }
 
-        loadChapter(currentBook, currentChapter);
+      populateBibleBooks();
+      loadChapter(getReference());
     }
 
-    function bookmarkCurrentChapter() {
-        const reference = getReference(currentBook, currentChapter);
+    function addBookmark(reference) {
+      const ref = String(reference || currentReference).trim();
+      if (!ref) return;
 
-        if (player.bookmarks.some(item => item.reference === reference)) {
-            alert("This chapter is already bookmarked.");
-            return;
-        }
+      if (player.bookmarks.some(item => item.reference === ref)) {
+        alert("This passage is already bookmarked.");
+        return;
+      }
 
-        player.bookmarks.push({
-            reference,
-            date: new Date().toISOString()
-        });
-
-        awardXP(5);
-        savePlayer();
-        alert(`${reference} added to your bookmarks.`);
+      player.bookmarks.unshift({reference:ref,date:todayKey()});
+      savePlayer();
+      renderBookmarks();
+      updateDashboard();
+      awardXP(5,"Bookmark saved");
     }
 
     function renderBookmarks() {
-        const container = $("#bookmarks-list");
-        if (!container) return;
+      const container = $("#bookmarks-list");
+      if (!container) return;
 
-        if (!player.bookmarks.length) {
-            container.innerHTML = `<p class="empty-message">No bookmarks yet. Save a chapter from the Bible Reader.</p>`;
-            return;
-        }
+      if (!player.bookmarks.length) {
+        container.innerHTML = `<p class="empty-message">No bookmarks yet. Save a Scripture passage to find it here.</p>`;
+        return;
+      }
 
-        container.innerHTML = player.bookmarks.map((item, index) => `
-            <div class="content-card">
-                <h3>${escapeHTML(item.reference)}</h3>
-                <p>Saved to your personal Bible collection.</p>
-                <button class="primary-button" data-action="open-bookmark" data-index="${index}">Open Passage</button>
-                <button class="secondary-button" data-action="remove-bookmark" data-index="${index}">Remove</button>
-            </div>
-        `).join("");
+      container.innerHTML = player.bookmarks.map((item,index) => `
+        <div class="content-card">
+          <h3>${escapeHTML(item.reference)}</h3>
+          <p><span class="eyebrow">Saved ${escapeHTML(item.date || "")}</span></p>
+          <button class="primary-button" data-action="open-bookmark" data-index="${index}">Read Passage</button>
+          <button class="secondary-button" data-action="remove-bookmark" data-index="${index}">Remove</button>
+        </div>
+      `).join("");
+    }
+
+    function dailyIndex() {
+      const now = new Date();
+      const start = new Date(now.getFullYear(),0,0);
+      const day = Math.floor((now-start)/86400000);
+      return (day-1) % DAILY_STUDIES.length;
     }
 
     function renderDailyStudy() {
-        const container = $("#daily-study-content");
-        if (!container) return;
+      const container = $("#daily-study-content");
+      if (!container) return;
 
-        const day = Math.floor(Date.now() / 86400000) % DAILY_STUDIES.length;
-        const study = DAILY_STUDIES[day];
-        const completed = player.completedDaily.includes(todayKey());
+      activeDailyIndex = dailyIndex();
+      const study = DAILY_STUDIES[activeDailyIndex];
+      const done = player.completedDaily.includes(todayKey());
 
-        container.innerHTML = `
-            <div class="daily-study-panel">
-                <span class="eyebrow">TODAY'S DEVOTION</span>
-                <h2>${escapeHTML(study.title)}</h2>
-                <p><strong>Scripture:</strong> ${escapeHTML(study.reference)}</p>
-                <p><strong>Today's focus:</strong> ${escapeHTML(study.focus)}</p>
-                <h3>Reflect</h3>
-                <p>${escapeHTML(study.reflection)}</p>
-                <h3>Prayer</h3>
-                <p>${escapeHTML(study.prayer)}</p>
-                <button class="secondary-button" data-action="open-daily-reference"
-                    data-reference="${escapeHTML(study.reference)}">
-                    Read Scripture
-                </button>
-                <p class="helper-text">${completed ? "You have completed today's devotion." : "Take a moment to read, reflect, and pray."}</p>
-            </div>
-        `;
+      container.innerHTML = `
+        <div class="panel">
+          <span class="eyebrow">TODAY'S DEVOTION</span>
+          <h2>${escapeHTML(study.title)}</h2>
+          <p><strong>Scripture:</strong> ${escapeHTML(study.reference)}</p>
+          <p>${escapeHTML(study.description)}</p>
+          <h3>Reflect</h3>
+          <p>${escapeHTML(study.reflection)}</p>
+          ${done?`<p class="success-message">You completed today's devotion.</p>`:""}
+          <button class="secondary-button" data-action="open-daily-reference" data-reference="${escapeHTML(study.reference)}">Read Scripture</button>
+        </div>`;
 
-        const completeButton = $("#complete-daily-study");
-        if (completeButton) {
-            completeButton.disabled = completed;
-            completeButton.textContent = completed ? "Completed Today ✓" : "Complete Daily Devotion";
-        }
+      const button = $("#complete-daily-study");
+      if (button) {
+        button.disabled = done;
+        button.textContent = done ? "Completed Today" : "Complete Daily Study";
+      }
     }
 
     function completeDailyStudy() {
-        const today = todayKey();
+      const today = todayKey();
+      if (player.completedDaily.includes(today)) return;
 
-        if (player.completedDaily.includes(today)) {
-            alert("You have already completed today's devotion.");
-            return;
-        }
-
-        player.completedDaily.push(today);
-        updateStreak();
-        awardXP(20);
-        renderDailyStudy();
-        alert("Daily devotion completed! You earned 20 XP.");
+      player.completedDaily.push(today);
+      updateStudyStreak();
+      savePlayer();
+      awardXP(20,"Daily devotion completed");
+      renderDailyStudy();
+      renderDashboard();
+      renderAchievements();
     }
 
     function renderDashboard() {
-        const name = escapeHTML(player.name || "Bible Explorer");
-
-        if ($("#sidebar-player-name")) $("#sidebar-player-name").textContent = name;
-        if ($("#sidebar-player-level")) $("#sidebar-player-level").textContent = `Level ${player.level}`;
-        if ($("#header-xp")) $("#header-xp").textContent = `${player.xp} XP`;
-        if ($("#header-streak")) $("#header-streak").textContent = `${player.streak} Day Streak`;
-
-        if ($("#dashboard-xp")) $("#dashboard-xp").textContent = player.xp;
-        if ($("#dashboard-level")) $("#dashboard-level").textContent = player.level;
-        if ($("#dashboard-streak")) $("#dashboard-streak").textContent = player.streak;
-        if ($("#dashboard-chapters")) $("#dashboard-chapters").textContent = player.readChapters.length;
-
-        const currentLevelXP = player.xp % 100;
-        const percentage = currentLevelXP;
-
-        if ($("#level-progress-label")) {
-            $("#level-progress-label").textContent = `${currentLevelXP} / 100 XP`;
-        }
-
-        if ($("#level-progress-bar")) {
-            $("#level-progress-bar").style.width = `${percentage}%`;
-        }
-
-        if ($("#level-progress-message")) {
-            $("#level-progress-message").textContent =
-                `${100 - currentLevelXP} XP until your next level.`;
-        }
-
-        const quests = $("#dashboard-quests");
-
-        if (quests) {
-            const completedToday = player.completedDaily.includes(todayKey());
-            quests.innerHTML = `
-                <div class="content-card">
-                    <h3>${completedToday ? "✓" : "○"} Daily Devotion</h3>
-                    <p>Complete your daily Bible reflection.</p>
-                </div>
-                <div class="content-card">
-                    <h3>○ Read Scripture</h3>
-                    <p>Explore a chapter from God's Word.</p>
-                </div>
-                <div class="content-card">
-                    <h3>○ Learn Something New</h3>
-                    <p>Complete a Bible lesson or quiz.</p>
-                </div>
-            `;
-        }
-
-        const verse = $("#verse-of-day");
-        if (verse) {
-            verse.innerHTML = `
-                <h3>Proverbs 3:5-6</h3>
-                <p>Today's Scripture reading</p>
-                <button class="secondary-button" data-action="open-daily-reference"
-                    data-reference="Proverbs 3:5-6">Read Passage</button>
-            `;
-        }
+      updateDashboard();
+      renderDashboardQuests();
+      renderVerseOfDay();
     }
 
     function updateDashboard() {
-        renderDashboard();
+      player.level = Math.floor(player.xp/100)+1;
+      const progress = player.xp % 100;
+
+      const values = {
+        "#sidebar-player-name":player.name,
+        "#sidebar-player-level":`Level ${player.level}`,
+        "#dashboard-xp":player.xp,
+        "#dashboard-level":player.level,
+        "#dashboard-streak":player.streak,
+        "#dashboard-chapters":player.readChapters.length,
+        "#header-xp":`${player.xp} XP`,
+        "#header-streak":`${player.streak} day streak`,
+        "#level-progress-label":`${progress}/100 XP`,
+        "#level-progress-message":`Level ${player.level} progress`
+      };
+
+      Object.entries(values).forEach(([selector,value]) => {
+        const el=$(selector);
+        if(el) el.textContent=String(value);
+      });
+
+      const bar=$("#level-progress-bar");
+      if(bar) {
+        bar.style.width=`${progress}%`;
+        bar.setAttribute("aria-valuenow",String(progress));
+      }
+
+      savePlayer();
+    }
+
+    function renderDashboardQuests() {
+      const container=$("#dashboard-quests");
+      if(!container)return;
+
+      const quests=[
+        ["Read Scripture","Read a Bible passage.",player.readChapters.length>0],
+        ["Daily Devotion","Complete today's devotion.",player.completedDaily.includes(todayKey())],
+        ["Learn a Lesson","Complete a Bible lesson.",player.completedLessons.length>0],
+        ["Write a Journal Entry","Record a reflection.",player.journal.length>0]
+      ];
+
+      container.innerHTML=quests.map(([title,description,done])=>`
+        <div class="content-card">
+          <h3>${title}</h3>
+          <p>${description}</p>
+          <span class="eyebrow">${done?"COMPLETED":"IN PROGRESS"}</span>
+        </div>
+      `).join("");
+    }
+
+    function renderVerseOfDay() {
+      const container=$("#verse-of-day");
+      if(!container)return;
+
+      const verses=[
+        ["Proverbs 3:5-6","Trust in the Lord with all your heart."],
+        ["Isaiah 41:10","Do not fear, for I am with you."],
+        ["Psalm 23:1","The Lord is my shepherd."],
+        ["Philippians 4:13","I can do all things through him who strengthens me."],
+        ["Joshua 1:9","Be strong and courageous. Do not be frightened."]
+      ];
+
+      const i=dailyIndex()%verses.length;
+      const [ref,excerpt]=verses[i];
+
+      container.innerHTML=`
+        <div class="panel">
+          <span class="eyebrow">VERSE OF THE DAY</span>
+          <h3>${ref}</h3>
+          <p>${excerpt}</p>
+          <button class="text-button" data-action="open-daily-reference" data-reference="${ref}">Read in Bible</button>
+        </div>`;
     }
 
     function renderLessons() {
-        const container = $("#lessons-list");
-        if (!container) return;
+      const container=$("#lessons-list");
+      if(!container)return;
 
-        container.innerHTML = LESSONS.map(lesson => {
-            const completed = player.completedLessons.includes(lesson.id);
-
-            return `
-                <div class="content-card">
-                    <span class="eyebrow">${escapeHTML(lesson.category)}</span>
-                    <h3>${escapeHTML(lesson.title)} ${completed ? "✓" : ""}</h3>
-                    <p>${escapeHTML(lesson.description)}</p>
-                    <button class="primary-button" data-action="open-lesson" data-id="${lesson.id}">
-                        ${completed ? "Review Lesson" : "Start Lesson"}
-                    </button>
-                </div>
-            `;
-        }).join("");
+      container.innerHTML=LESSONS.map((lesson,index)=>{
+        const done=player.completedLessons.includes(index);
+        return `
+          <div class="content-card">
+            <span class="eyebrow">${escapeHTML(lesson.category)}</span>
+            <h3>${escapeHTML(lesson.title)}</h3>
+            <p>${escapeHTML(lesson.description)}</p>
+            <p><strong>Scripture:</strong> ${escapeHTML(lesson.reference)}</p>
+            <button class="primary-button" data-action="open-lesson" data-index="${index}">${done?"Review Lesson":"Start Lesson"}</button>
+            ${done?`<span class="eyebrow">COMPLETED</span>`:""}
+          </div>`;
+      }).join("");
     }
 
-    function openLesson(id) {
-        const lesson = LESSONS.find(item => item.id === id);
-        if (!lesson) return;
+    function openLesson(index) {
+      const lesson=LESSONS[index];
+      const detail=$("#lesson-detail");
+      const quiz=$("#quiz-container");
+      if(!lesson||!detail)return;
 
-        activeLesson = lesson;
+      if(quiz) {
+        quiz.innerHTML="";
+        quiz.hidden=true;
+      }
 
-        const detail = $("#lesson-detail");
-        const quiz = $("#quiz-container");
+      detail.hidden=false;
+      detail.innerHTML=`
+        <div class="panel">
+          <span class="eyebrow">${escapeHTML(lesson.category)}</span>
+          <h2>${escapeHTML(lesson.title)}</h2>
+          <p><strong>Scripture:</strong> ${escapeHTML(lesson.reference)}</p>
+          <p>${escapeHTML(lesson.content)}</p>
+          <button class="primary-button" data-action="start-quiz" data-index="${index}">Take Lesson Quiz</button>
+          <button class="text-button" data-action="open-daily-reference" data-reference="${escapeHTML(lesson.reference)}">Read Scripture</button>
+        </div>`;
 
-        if (detail) {
-            detail.innerHTML = `
-                <div class="panel">
-                    <span class="eyebrow">${escapeHTML(lesson.category)}</span>
-                    <h2>${escapeHTML(lesson.title)}</h2>
-                    <p>${escapeHTML(lesson.content)}</p>
-                    <p><strong>Read:</strong> ${escapeHTML(lesson.reference)}</p>
-                    <button class="secondary-button" data-action="open-daily-reference"
-                        data-reference="${escapeHTML(lesson.reference)}">Read Bible Passage</button>
-                    <button class="primary-button" data-action="start-quiz">Take Quiz</button>
-                </div>
-            `;
-        }
-
-        if (quiz) quiz.innerHTML = "";
-        detail?.scrollIntoView({ behavior: "smooth", block: "start" });
+      detail.scrollIntoView({behavior:"smooth",block:"start"});
     }
 
-    function startQuiz() {
-        if (!activeLesson) return;
+    function startQuiz(index) {
+      const lesson=LESSONS[index];
+      const container=$("#quiz-container");
+      if(!lesson||!container)return;
 
-        activeQuiz = activeLesson;
-        const container = $("#quiz-container");
-        if (!container) return;
+      const detail=$("#lesson-detail");
+      if(detail)detail.hidden=true;
 
-        container.innerHTML = `
-            <div class="panel">
-                <h3>${escapeHTML(activeQuiz.question)}</h3>
-                <div class="quest-list">
-                    ${activeQuiz.choices.map((choice, index) => `
-                        <button class="secondary-button"
-                            data-action="answer-quiz"
-                            data-answer="${index}">
-                            ${escapeHTML(choice)}
-                        </button>
-                    `).join("")}
-                </div>
-                <div id="quiz-result"></div>
-            </div>
-        `;
+      container.hidden=false;
+      container.innerHTML=`
+        <div class="panel">
+          <span class="eyebrow">LESSON QUIZ</span>
+          <h2>${escapeHTML(lesson.question)}</h2>
+          <div class="quiz-choices">
+            ${lesson.choices.map((choice,i)=>`
+              <button class="secondary-button" data-action="answer-quiz" data-index="${i}" data-lesson="${index}">${escapeHTML(choice)}</button>
+            `).join("")}
+          </div>
+          <div id="quiz-feedback" aria-live="polite"></div>
+        </div>`;
+
+      container.scrollIntoView({behavior:"smooth",block:"start"});
     }
 
-    function answerQuiz(answer) {
-        if (!activeQuiz) return;
+    function answerQuiz(choiceIndex,lessonIndex) {
+      const lesson=LESSONS[lessonIndex];
+      const feedback=$("#quiz-feedback");
+      const container=$("#quiz-container");
+      if(!lesson||!feedback||!container)return;
 
-        const container = $("#quiz-container");
-        const result = $("#quiz-result");
+      const correct=Number(choiceIndex)===lesson.answer;
 
-        if (!result || !container) return;
-
-        const buttons = container.querySelectorAll('[data-action="answer-quiz"]');
-        buttons.forEach(button => button.disabled = true);
-
-        const correct = Number(answer) === activeQuiz.answer;
-
-        if (correct) {
-            result.innerHTML = `
-                <p style="color:var(--green);margin-top:15px">Correct! Well done.</p>
-                <p>${escapeHTML(activeQuiz.explanation)}</p>
-            `;
-
-            if (!player.completedQuizzes.includes(activeQuiz.id)) {
-                player.completedQuizzes.push(activeQuiz.id);
-                player.completedLessons.push(activeQuiz.id);
-                awardXP(25);
-            }
-
-            renderLessons();
-        } else {
-            result.innerHTML = `
-                <p style="color:var(--red);margin-top:15px">Not quite. Try reviewing the lesson.</p>
-                <p>${escapeHTML(activeQuiz.explanation)}</p>
-            `;
-        }
-
-        savePlayer();
+      if(correct) {
+        feedback.innerHTML=`
+          <p class="success-message"><strong>Correct!</strong></p>
+          <p>${escapeHTML(lesson.explanation)}</p>
+          <button class="primary-button" data-action="finish-lesson" data-index="${lessonIndex}">Complete Lesson</button>`;
+      } else {
+        feedback.innerHTML=`
+          <p class="error-message"><strong>Not quite. Try again.</strong></p>
+          <p>Review the lesson and choose another answer.</p>`;
+      }
     }
 
-    function renderExplorer() {
-        const container = $("#explorer-list");
-        if (!container) return;
+    function finishLesson(index) {
+      const first=!player.completedLessons.includes(index);
+      if(first)player.completedLessons.push(index);
+      if(!player.completedQuizzes.includes(index))player.completedQuizzes.push(index);
 
-        container.innerHTML = EXPLORER.map((item, index) => `
-            <div class="content-card">
-                <span class="eyebrow">${escapeHTML(item.category)}</span>
-                <h3>${escapeHTML(item.title)}</h3>
-                <p>${escapeHTML(item.description)}</p>
-                <button class="secondary-button" data-action="open-explorer" data-index="${index}">
-                    Explore
-                </button>
-            </div>
-        `).join("");
+      savePlayer();
+      if(first)awardXP(25,"Lesson completed");
+      renderLessons();
+      renderAchievements();
+
+      const detail=$("#lesson-detail");
+      const quiz=$("#quiz-container");
+      if(detail)detail.hidden=true;
+
+      if(quiz) {
+        quiz.hidden=false;
+        quiz.innerHTML=`
+          <div class="panel">
+            <h2>Lesson Completed!</h2>
+            <p>Well done. Keep growing in God's Word.</p>
+            <button class="primary-button" data-action="back-to-lessons">Back to Lessons</button>
+          </div>`;
+      }
+         }    function renderExplorer() {
+      const container=$("#explorer-list");
+      if(!container)return;
+
+      container.innerHTML=EXPLORER.map((item,index)=>`
+        <div class="content-card">
+          <span class="eyebrow">${escapeHTML(item.category)}</span>
+          <h3>${escapeHTML(item.title)}</h3>
+          <p>${escapeHTML(item.description)}</p>
+          <button class="secondary-button" data-action="open-explorer" data-index="${index}">Explore Topic</button>
+        </div>
+      `).join("");
     }
-    const container = $("#explorer-list");
-        if (!container) return;
 
-        container.innerHTML = EXPLORER.map((item, index) => `
-            <div class="content-card">
-                <span class="eyebrow">${escapeHTML(item.category)}</span>
-                <h3>${escapeHTML(item.title)}</h3>
-                <p>${escapeHTML(item.description)}</p>
-                <button class="secondary-button" data-action="open-explorer" data-index="${index}">
-                    Explore
-                </button>
-            </div>
-        `).join("");
+    function openExplorer(index) {
+      const item=EXPLORER[index];
+      const container=$("#explorer-detail");
+      if(!item||!container)return;
+
+      container.hidden=false;
+      container.innerHTML=`
+        <div class="panel">
+          <h2>${escapeHTML(item.title)}</h2>
+          <p>${escapeHTML(item.description)}</p>
+          <p><strong>Related Scripture:</strong> ${escapeHTML(item.reference)}</p>
+          <button class="primary-button" data-action="open-daily-reference" data-reference="${escapeHTML(item.reference)}">Read Scripture</button>
+        </div>`;
+
+      container.scrollIntoView({behavior:"smooth",block:"start"});
     }
-
 
     function renderTimeline() {
-        const container = $("#timeline-list");
-        if (!container) return;
+      const container=$("#timeline-list");
+      if(!container)return;
 
-        container.innerHTML = `
-            <div class="timeline-container">
-                ${TIMELINE.map((item, index) => `
-                    <div class="timeline-item">
-                        <span class="eyebrow">EVENT ${index + 1}</span>
-                        <h3>${escapeHTML(item[0])}</h3>
-                        <p>${escapeHTML(item[1])}</p>
-                        <p><strong>Scripture:</strong> ${escapeHTML(item[2])}</p>
-                        <button class="text-button" data-action="open-daily-reference"
-                            data-reference="${escapeHTML(item[2].split(",")[0])}">
-                            Explore Scripture
-                        </button>
-                    </div>
-                `).join("")}
+      container.innerHTML=`
+        <div class="timeline-container">
+          ${TIMELINE.map((item,index)=>`
+            <div class="timeline-item">
+              <span class="eyebrow">EVENT ${index+1}</span>
+              <h3>${escapeHTML(item[0])}</h3>
+              <p>${escapeHTML(item[1])}</p>
+              <p><strong>Scripture:</strong> ${escapeHTML(item[2])}</p>
+              <button class="text-button" data-action="open-daily-reference" data-reference="${escapeHTML(item[2].split("-")[0].trim())}">Explore Scripture</button>
             </div>
-        `;
+          `).join("")}
+        </div>`;
     }
 
     function renderCodex() {
-        const container = $("#codex-list");
-        if (!container) return;
+      const container=$("#codex-list");
+      if(!container)return;
 
-        container.innerHTML = CODEX.map((item, index) => `
-            <div class="content-card">
-                <h3>${escapeHTML(item.title)}</h3>
-                <p>${escapeHTML(item.description)}</p>
-                <button class="secondary-button" data-action="open-codex" data-index="${index}">
-                    Learn More
-                </button>
-            </div>
-        `).join("");
-    }
-
-function openCodex(index) {
-    const item = CODEX[index];
-    const container = document.querySelector("#codex-detail");
-
-    if (!item || !container) {
-        console.error("Codex item or detail container not found.");
-        return;
-    }
-
-    container.innerHTML = `
-        <div class="panel">
-            <h2>${escapeHTML(item.title)}</h2>
-            <p>${escapeHTML(item.description)}</p>
-            <p>${escapeHTML(item.details)}</p>
+      container.innerHTML=CODEX.map((item,index)=>`
+        <div class="content-card">
+          <h3>${escapeHTML(item.title)}</h3>
+          <p>${escapeHTML(item.description)}</p>
+          <button class="secondary-button" data-action="open-codex" data-index="${index}">Learn More</button>
         </div>
-    `;
+      `).join("");
+    }
 
-    container.removeAttribute("hidden");
-    container.style.display = "block";
-    container.style.visibility = "visible";
-    container.style.opacity = "1";
+    function openCodex(index) {
+      const item=CODEX[index];
+      const container=$("#codex-detail");
+      if(!item||!container)return;
 
-    container.scrollIntoView({
-        behavior: "smooth",
-        block: "start"
-    });
-}
+      container.hidden=false;
+      container.innerHTML=`
+        <div class="panel">
+          <h2>${escapeHTML(item.title)}</h2>
+          <p>${escapeHTML(item.description)}</p>
+          <p>${escapeHTML(item.details)}</p>
+        </div>`;
 
+      container.scrollIntoView({behavior:"smooth",block:"start"});
+    }
 
     function saveJournal() {
-        const title = $("#journal-title")?.value.trim() || "";
-        const reference = $("#journal-reference")?.value.trim() || "";
-        const content = $("#journal-content")?.value.trim() || "";
+      const title=$("#journal-title");
+      const reference=$("#journal-reference");
+      const body=$("#journal-content");
+      if(!title||!body)return;
 
-        if (!content) {
-            alert("Write something in your journal first.");
-            return;
-        }
+      const t=title.value.trim();
+      const c=body.value.trim();
+      const r=reference?reference.value.trim():"";
 
-        player.journal.unshift({
-            id: Date.now(),
-            title: title || "My Reflection",
-            reference,
-            content,
-            date: new Date().toLocaleString()
-        });
+      if(!t||!c) {
+        alert("Please enter a title and your journal reflection.");
+        return;
+      }
 
-        $("#journal-title").value = "";
-        $("#journal-reference").value = "";
-        $("#journal-content").value = "";
+      player.journal.unshift({
+        title:t,
+        reference:r,
+        content:c,
+        date:todayKey()
+      });
 
-        awardXP(10);
-        savePlayer();
-        renderJournal();
+      title.value="";
+      body.value="";
+      if(reference)reference.value="";
 
-        alert("Your journal entry has been saved.");
+      savePlayer();
+      awardXP(10,"Journal entry saved");
+      renderJournal();
     }
 
     function renderJournal() {
-        const container = $("#journal-list");
-        if (!container) return;
+      const container=$("#journal-list");
+      if(!container)return;
 
-        if (!player.journal.length) {
-            container.innerHTML = `<p class="empty-message">Your journal is empty. Start writing your reflections.</p>`;
-            return;
-        }
+      if(!player.journal.length) {
+        container.innerHTML=`<p class="empty-message">Your journal is empty. Write your first reflection.</p>`;
+        return;
+      }
 
-        container.innerHTML = player.journal.map((entry, index) => `
-            <div class="content-card">
-                <h3>${escapeHTML(entry.title)}</h3>
-                <p>${escapeHTML(entry.date)}</p>
-                ${entry.reference ? `<p><strong>Scripture:</strong> ${escapeHTML(entry.reference)}</p>` : ""}
-                <p>${escapeHTML(entry.content).replace(/\n/g, "<br>")}</p>
-                <button class="danger-button" data-action="delete-journal" data-index="${index}">
-                    Delete Entry
-                </button>
-            </div>
-        `).join("");
+      container.innerHTML=player.journal.map((entry,index)=>`
+        <div class="content-card">
+          <span class="eyebrow">${escapeHTML(entry.date||"")}</span>
+          <h3>${escapeHTML(entry.title)}</h3>
+          ${entry.reference?`<p><strong>Scripture:</strong> ${escapeHTML(entry.reference)}</p>`:""}
+          <p>${escapeHTML(entry.content).replace(/\n/g,"<br>")}</p>
+          <button class="secondary-button" data-action="delete-journal" data-index="${index}">Delete Entry</button>
+        </div>
+      `).join("");
     }
 
+    const ACHIEVEMENTS=[
+      {id:"first_read",title:"First Steps",description:"Read your first Scripture passage.",test:()=>player.readChapters.length>=1},
+      {id:"ten_reads",title:"Growing in the Word",description:"Read 10 Scripture references.",test:()=>player.readChapters.length>=10},
+      {id:"first_lesson",title:"Eager Learner",description:"Complete your first lesson.",test:()=>player.completedLessons.length>=1},
+      {id:"first_quiz",title:"Knowledge Check",description:"Complete your first lesson quiz.",test:()=>player.completedQuizzes.length>=1},
+      {id:"first_journal",title:"Reflective Heart",description:"Write your first journal entry.",test:()=>player.journal.length>=1},
+      {id:"ten_bookmarks",title:"Scripture Collector",description:"Save 10 bookmarks.",test:()=>player.bookmarks.length>=10},
+      {id:"seven_day_streak",title:"Faithful and Steady",description:"Reach a 7-day study streak.",test:()=>player.streak>=7},
+      {id:"level_five",title:"Growing Strong",description:"Reach Level 5.",test:()=>player.level>=5}
+    ];
+
     function checkAchievements() {
-        const achievements = [
-            {
-                id: "first-chapter",
-                title: "First Steps",
-                description: "Read your first Bible chapter.",
-                unlocked: player.readChapters.length >= 1
-            },
-            {
-                id: "five-chapters",
-                title: "Growing in the Word",
-                description: "Read five Bible chapters.",
-                unlocked: player.readChapters.length >= 5
-            },
-            {
-                id: "ten-chapters",
-                title: "Scripture Seeker",
-                description: "Read ten Bible chapters.",
-                unlocked: player.readChapters.length >= 10
-            },
-            {
-                id: "first-devotion",
-                title: "Daily Devotion",
-                description: "Complete your first daily devotion.",
-                unlocked: player.completedDaily.length >= 1
-            },
-            {
-                id: "three-day-streak",
-                title: "Faithful and Consistent",
-                description: "Reach a three-day study streak.",
-                unlocked: player.streak >= 3
-            },
-            {
-                id: "first-lesson",
-                title: " eager Learner",
-                description: "Complete your first lesson quiz.",
-                unlocked: player.completedQuizzes.length >= 1
-            }
-        ];
+      let changed=false;
 
-        achievements.forEach(item => {
-            if (item.unlocked && !player.achievements.includes(item.id)) {
-                player.achievements.push(item.id);
-            }
-        });
+      ACHIEVEMENTS.forEach(item=>{
+        if(item.test()&&!player.achievements.includes(item.id)) {
+          player.achievements.push(item.id);
+          changed=true;
+        }
+      });
 
-        savePlayer();
+      if(changed)savePlayer();
     }
 
     function renderAchievements() {
-        const container = $("#achievements-list");
-        if (!container) return;
+      const container=$("#achievements-list");
+      if(!container)return;
 
-        const achievements = [
-            ["first-chapter", "First Steps", "Read your first Bible chapter.", "📖"],
-            ["five-chapters", "Growing in the Word", "Read five Bible chapters.", "🌱"],
-            ["ten-chapters", "Scripture Seeker", "Read ten Bible chapters.", "🔎"],
-            ["first-devotion", "Daily Devotion", "Complete your first daily devotion.", "🙏"],
-            ["three-day-streak", "Faithful and Consistent", "Reach a three-day study streak.", "🔥"],
-            ["first-lesson", "Eager Learner", "Complete your first lesson quiz.", "🎓"]
-        ];
+      checkAchievements();
 
-        container.innerHTML = achievements.map(item => {
-            const unlocked = player.achievements.includes(item[0]);
+      container.innerHTML=ACHIEVEMENTS.map(item=>{
+        const unlocked=player.achievements.includes(item.id);
+        return `
+          <div class="content-card">
+            <span class="eyebrow">${unlocked?"UNLOCKED":"LOCKED"}</span>
+            <h3>${escapeHTML(item.title)}</h3>
+            <p>${escapeHTML(item.description)}</p>
+          </div>`;
+      }).join("");
+    }
 
-            return `
-                <div class="content-card">
-                    <span>${item[3]}</span>
-                    <h3>${escapeHTML(item[1])}</h3>
-                    <p>${escapeHTML(item[2])}</p>
-                    <p style="color:${unlocked ? "var(--green)" : "var(--muted)"}">
-                        ${unlocked ? "Unlocked ✓" : "Locked"}
-                    </p>
-                </div>
-            `;
-        }).join("");
+    function loadSettings() {
+      const input=$("#player-name");
+      if(input)input.value=player.name;
     }
 
     function saveSettings() {
-        const name = $("#player-name")?.value.trim();
+      const input=$("#player-name");
+      if(!input)return;
 
-        if (!name) {
-            alert("Please enter a player name.");
-            return;
-        }
+      const name=input.value.trim();
+      if(!name) {
+        alert("Please enter a player name.");
+        return;
+      }
 
-        player.name = name;
-        savePlayer();
-        alert("Settings saved successfully.");
-    }
-
-    function openSettings() {
-        navigate("settings");
-        if ($("#player-name")) {
-            $("#player-name").value = player.name || "";
-        }
+      player.name=name;
+      savePlayer();
+      updateDashboard();
+      alert("Settings saved.");
     }
 
     function resetProgress() {
-        const confirmed = confirm(
-            "Are you sure you want to reset all Bible Quest progress? This cannot be undone."
-        );
+      if(!confirm("Are you sure you want to reset all Bible Quest progress? This cannot be undone."))return;
 
-        if (!confirmed) return;
+      player={
+        ...DEFAULT_PLAYER,
+        bookmarks:[],
+        journal:[],
+        completedLessons:[],
+        completedQuizzes:[],
+        completedDaily:[],
+        readChapters:[],
+        achievements:[]
+      };
 
-        localStorage.removeItem(STORAGE_KEY);
-        player = { ...DEFAULT_PLAYER };
-        savePlayer();
+      savePlayer();
+      currentBook="Genesis";
+      currentChapter=1;
+      currentReference="Genesis 1";
 
-        renderDailyStudy();
-        renderLessons();
-        renderBookmarks();
-        renderJournal();
-        renderAchievements();
-
-        alert("Your Bible Quest progress has been reset.");
-        navigate("dashboard");
+      populateBibleBooks();
+      renderDashboard();
+      renderDailyStudy();
+      renderLessons();
+      renderExplorer();
+      renderTimeline();
+      renderCodex();
+      renderBookmarks();
+      renderJournal();
+      renderAchievements();
+      loadSettings();
+      navigate("dashboard");
+      loadChapter("Genesis 1");
     }
 
-    function handleAction(action, element) {
-        const index = Number(element.dataset.index);
+    document.addEventListener("click",event=>{
+      const nav=event.target.closest(".nav-link[data-view]");
+      if(nav) {
+        event.preventDefault();
+        navigate(nav.dataset.view);
+        return;
+      }
 
-        switch (action) {
-            case "bookmark-chapter":
-                bookmarkCurrentChapter();
-                break;
+      const go=event.target.closest("[data-go]");
+      if(go) {
+        navigate(go.dataset.go);
+        return;
+      }
 
-            case "open-bookmark": {
-                const item = player.bookmarks[index];
-                if (!item) return;
+      const settings=event.target.closest("#settings-button");
+      if(settings) {
+        navigate("settings");
+        return;
+      }
 
-                const parsed = parseReference(item.reference);
-                if (parsed) {
-                    navigate("bible");
-                    loadChapter(parsed.book, parsed.chapter);
-                }
-                break;
-            }
+      const button=event.target.closest("[data-action]");
+      if(!button)return;
 
-            case "remove-bookmark":
-                if (confirm("Remove this bookmark?")) {
-                    player.bookmarks.splice(index, 1);
-                    savePlayer();
-                    renderBookmarks();
-                }
-                break;
+      const action=button.dataset.action;
+      const index=Number(button.dataset.index);
 
-            case "open-daily-reference": {
-                const reference = element.dataset.reference;
-                const parsed = parseReference(reference || "");
+      switch(action) {
+        case "bookmark-chapter":
+          addBookmark(button.dataset.reference);
+          break;
 
-                if (parsed) {
-                    navigate("bible");
-                    loadChapter(parsed.book, parsed.chapter);
-                } else {
-                    alert("Please open this reference manually in the Bible Reader.");
-                }
-                break;
-            }
-
-            case "open-lesson":
-                openLesson(element.dataset.id);
-                break;
-
-            case "start-quiz":
-                startQuiz();
-                break;
-
-            case "answer-quiz":
-                answerQuiz(element.dataset.answer);
-                break;
-
-            case "open-explorer":
-    alert("EXPLORER BUTTON WORKING!");
-    openExplorer(index);
-    break;
-
-case "open-codex":
-    openCodex(index);
-    break;
-
-            case "delete-journal":
-                if (confirm("Delete this journal entry?")) {
-                    player.journal.splice(index, 1);
-                    savePlayer();
-                    renderJournal();
-                }
-                break;
+        case "open-bookmark": {
+          const item=player.bookmarks[index];
+          if(item) {
+            navigate("bible");
+            loadChapter(item.reference);
+          }
+          break;
         }
+
+        case "remove-bookmark":
+          if(player.bookmarks[index]) {
+            player.bookmarks.splice(index,1);
+            savePlayer();
+            renderBookmarks();
+            updateDashboard();
+            renderAchievements();
+          }
+          break;
+
+        case "open-daily-reference":
+          if(button.dataset.reference) {
+            navigate("bible");
+            loadChapter(button.dataset.reference);
+          }
+          break;
+
+        case "open-lesson":
+          openLesson(index);
+          break;
+
+        case "start-quiz":
+          startQuiz(index);
+          break;
+
+        case "answer-quiz":
+          answerQuiz(button.dataset.index,Number(button.dataset.lesson));
+          break;
+
+        case "finish-lesson":
+          finishLesson(index);
+          break;
+
+        case "back-to-lessons": {
+          const detail=$("#lesson-detail");
+          const quiz=$("#quiz-container");
+          if(detail)detail.hidden=true;
+          if(quiz)quiz.hidden=true;
+          navigate("lessons");
+          break;
+        }
+
+        case "open-explorer":
+          openExplorer(index);
+          break;
+
+        case "open-codex":
+          openCodex(index);
+          break;
+
+        case "delete-journal":
+          if(player.journal[index]&&confirm("Delete this journal entry?")) {
+            player.journal.splice(index,1);
+            savePlayer();
+            renderJournal();
+            updateDashboard();
+            renderAchievements();
+          }
+          break;
+      }
+    });
+
+    const on=(selector,event,handler)=>{
+      const element=$(selector);
+      if(element)element.addEventListener(event,handler);
+    };
+
+    on("#load-chapter","click",()=>{
+      const book=$("#bible-book");
+      const chapter=$("#bible-chapter");
+      if(!book||!chapter)return;
+      currentBook=book.value;
+      currentChapter=Number(chapter.value);
+      loadChapter(getReference());
+    });
+
+    on("#bible-book","change",event=>{
+      currentBook=event.target.value;
+      currentChapter=1;
+      populateChapters();
+    });
+
+    on("#bible-chapter","change",event=>{
+      currentChapter=Number(event.target.value);
+    });
+
+    on("#bible-search-button","click",searchBible);
+
+    on("#bible-search","keydown",event=>{
+      if(event.key==="Enter") {
+        event.preventDefault();
+        searchBible();
+      }
+    });
+
+    on("#previous-chapter","click",()=>changeChapter(-1));
+    on("#next-chapter","click",()=>changeChapter(1));
+    on("#complete-daily-study","click",completeDailyStudy);
+    on("#save-journal","click",saveJournal);
+    on("#save-settings","click",saveSettings);
+    on("#reset-progress","click",resetProgress);
+
+    on("#menu-toggle","click",()=>{
+      const sidebar=$("#sidebar");
+      if(sidebar)sidebar.classList.toggle("open");
+    });
+
+    function initialize() {
+      populateBibleBooks();
+      renderDashboard();
+      renderDailyStudy();
+      renderLessons();
+      renderExplorer();
+      renderTimeline();
+      renderCodex();
+      renderBookmarks();
+      renderJournal();
+      renderAchievements();
+      loadSettings();
+      navigate("dashboard");
+      loadChapter("Genesis 1");
     }
 
-    // NAVIGATION EVENTS
-
-    $$(".nav-link").forEach(link => {
-        link.addEventListener("click", () => navigate(link.dataset.view));
-    });
-
-    $$("[data-go]").forEach(button => {
-        button.addEventListener("click", () => navigate(button.dataset.go));
-    });
-
-    $("#settings-button")?.addEventListener("click", openSettings);
-
-    $("#menu-toggle")?.addEventListener("click", () => {
-        $("#sidebar")?.classList.toggle("open");
-    });
-
-    // BIBLE READER EVENTS
-
-    $("#bible-book")?.addEventListener("change", event => {
-        currentBook = event.target.value;
-        currentChapter = 1;
-        populateChapters();
-    });
-
-    $("#bible-chapter")?.addEventListener("change", event => {
-        currentChapter = Number(event.target.value);
-    });
-
-    $("#load-chapter")?.addEventListener("click", () => {
-        loadChapter($("#bible-book").value, $("#bible-chapter").value);
-    });
-
-    $("#bible-search-button")?.addEventListener("click", searchBible);
-
-    $("#bible-search")?.addEventListener("keydown", event => {
-        if (event.key === "Enter") searchBible();
-    });
-
-    $("#previous-chapter")?.addEventListener("click", () => changeChapter(-1));
-    $("#next-chapter")?.addEventListener("click", () => changeChapter(1));
-
-    // DAILY STUDY EVENTS
-
-    $("#complete-daily-study")?.addEventListener("click", completeDailyStudy);
-
-    // JOURNAL AND SETTINGS EVENTS
-
-    $("#save-journal")?.addEventListener("click", saveJournal);
-    $("#save-settings")?.addEventListener("click", saveSettings);
-    $("#reset-progress")?.addEventListener("click", resetProgress);
-
-    // DYNAMIC BUTTON EVENTS
-
-    document.addEventListener("click", event => {
-        const button = event.target.closest("[data-action]");
-        if (!button) return;
-
-        handleAction(button.dataset.action, button);
-    });
-
-    // INITIALIZE APPLICATION
-
-    populateBibleBooks();
-    renderDashboard();
-    renderDailyStudy();
-    renderLessons();
-    renderExplorer();
-    renderTimeline();
-    renderCodex();
-    renderBookmarks();
-    renderJournal();
-    renderAchievements();
-
-    if ($("#player-name")) {
-        $("#player-name").value = player.name || "";
-    }
-
-    alert("LATEST SCRIPT LOADED!");
-console.log("Bible Quest 3.0 initialized successfully.");
+    initialize();
+  });
+})();
