@@ -17,7 +17,7 @@ document.addEventListener("DOMContentLoaded", () => {
         ["Genesis", 50], ["Exodus", 40], ["Leviticus", 27],
         ["Numbers", 36], ["Deuteronomy", 34], ["Joshua", 24],
         ["Judges", 21], ["Ruth", 4], ["1 Samuel", 31],
-        ["2 Samuel", 24], ["1 Kings", 22], ["2 Kings", 25],
+        ["2 Samuel", 24], ["1ki90 Kings", 22], ["2 Kings", 25],
         ["1 Chronicles", 29], ["2 Chronicles", 36], ["Ezra", 10],
         ["Nehemiah", 13], ["Esther", 10], ["Job", 42],
         ["Psalms", 150], ["Proverbs", 31], ["Ecclesiastes", 12],
@@ -860,48 +860,21 @@ document.addEventListener("DOMContentLoaded", () => {
             </div>
         `).join("");
     }
+    const container = $("#explorer-list");
+        if (!container) return;
 
-    function openExplorer(index) {
-    const item = EXPLORER[index];
-    const container = $("#explorer-detail");
-
-    if (!item || !container) {
-        console.error("Explorer item or detail container not found.");
-        return;
+        container.innerHTML = EXPLORER.map((item, index) => `
+            <div class="content-card">
+                <span class="eyebrow">${escapeHTML(item.category)}</span>
+                <h3>${escapeHTML(item.title)}</h3>
+                <p>${escapeHTML(item.description)}</p>
+                <button class="secondary-button" data-action="open-explorer" data-index="${index}">
+                    Explore
+                </button>
+            </div>
+        `).join("");
     }
 
-    container.innerHTML = `
-        <div class="panel">
-            <h2>${escapeHTML(item.title)}</h2>
-            <p>${escapeHTML(item.description)}</p>
-            <p><strong>Related Scripture:</strong> ${escapeHTML(item.reference)}</p>
-            <button class="primary-button" data-action="open-daily-reference"
-                data-reference="${escapeHTML(item.reference)}">
-                Read Scripture
-            </button>
-        </div>
-    `;
-           container.removeAttribute("hidden");
-    container.style.display = "block";
-    container.style.visibility = "visible";
-    container.style.opacity = "1";
-
-    container.scrollIntoView({
-        behavior: "smooth",
-        block: "start"
-    });
-    }
-
-    container.removeAttribute("hidden");
-    container.style.display = "block";
-    container.style.visibility = "visible";
-    container.style.opacity = "1";
-
-    container.scrollIntoView({
-        behavior: "smooth",
-        block: "start"
-    });
-    }
 
     function renderTimeline() {
         const container = $("#timeline-list");
