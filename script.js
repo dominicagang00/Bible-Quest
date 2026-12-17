@@ -1171,7 +1171,6 @@ function openCodex(index) {
                 break;
 
 case "open-codex":
-    alert("CODEX BUTTON WORKING!");
     openCodex(index);
     break;
 
