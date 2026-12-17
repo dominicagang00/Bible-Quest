@@ -1193,8 +1193,9 @@ function openCodex(index) {
                 break;
 
             case "open-explorer":
-                openExplorer(index);
-                break;
+    alert("EXPLORER BUTTON WORKING!");
+    openExplorer(index);
+    break;
 
 case "open-codex":
     openCodex(index);
