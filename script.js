@@ -1288,5 +1288,5 @@ case "open-codex":
         $("#player-name").value = player.name || "";
     }
 
-    console.log("Bible Quest 3.0 initialized successfully.");
-});
+    alert("LATEST SCRIPT LOADED!");
+console.log("Bible Quest 3.0 initialized successfully.");
