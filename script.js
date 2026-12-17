@@ -1,1323 +1,972 @@
 
 /* =========================================
-   BIBLE QUEST 2.0 - DIVINE RPG
-   Complete Game System
+   BIBLE QUEST 3.0 - DIVINE RPG
+   ESV BIBLE EDITION
 ========================================= */
 
-document.addEventListener("DOMContentLoaded", function () {
+document.addEventListener("DOMContentLoaded", () => {
+    "use strict";
 
     const STORAGE_KEY = "bibleQuestDivineRPG";
 
+    // Replace this with your Cloudflare Worker URL later.
+    const ESV_PROXY_URL = "YOUR_CLOUDFLARE_WORKER_URL";
+
+    const $ = id => document.getElementById(id);
+
+    const books = [
+        ["Genesis","gen",50],["Exodus","exod",40],["Leviticus","lev",27],
+        ["Numbers","num",36],["Deuteronomy","deut",34],["Joshua","josh",24],
+        ["Judges","judg",21],["Ruth","ruth",4],["1 Samuel","1sam",31],
+        ["2 Samuel","2sam",24],["1 Kings","1kgs",22],["2 Kings","2kgs",25],
+        ["1 Chronicles","1chr",29],["2 Chronicles","2chr",36],["Ezra","ezra",10],
+        ["Nehemiah","neh",13],["Esther","esth",10],["Job","job",42],
+        ["Psalms","ps",150],["Proverbs","prov",31],["Ecclesiastes","eccl",12],
+        ["Song of Solomon","song",8],["Isaiah","isa",66],["Jeremiah","jer",52],
+        ["Lamentations","lam",5],["Ezekiel","ezek",48],["Daniel","dan",12],
+        ["Hosea","hos",14],["Joel","joel",3],["Amos","amos",9],
+        ["Obadiah","obad",1],["Jonah","jonah",4],["Micah","mic",7],
+        ["Nahum","nah",3],["Habakkuk","hab",3],["Zephaniah","zeph",3],
+        ["Haggai","hag",2],["Zechariah","zech",14],["Malachi","mal",4],
+        ["Matthew","matt",28],["Mark","mark",16],["Luke","luke",24],
+        ["John","john",21],["Acts","acts",28],["Romans","rom",16],
+        ["1 Corinthians","1cor",16],["2 Corinthians","2cor",13],
+        ["Galatians","gal",6],["Ephesians","eph",6],["Philippians","phil",4],
+        ["Colossians","col",4],["1 Thessalonians","1thess",5],
+        ["2 Thessalonians","2thess",3],["1 Timothy","1tim",6],
+        ["2 Timothy","2tim",4],["Titus","titus",3],["Philemon","phlm",1],
+        ["Hebrews","heb",13],["James","jas",5],["1 Peter","1pet",5],
+        ["2 Peter","2pet",3],["1 John","1john",5],["2 John","2john",1],
+        ["3 John","3john",1],["Jude","jude",1],["Revelation","rev",22]
+    ].map(([name,slug,chapters]) => ({name,slug,chapters}));
+
     const lessons = [
         {
-            id: 1,
-            title: "The Beginning of Creation",
-            category: "OLD TESTAMENT",
-            reference: "Genesis 1:1-31",
-            description: "Explore the biblical account of the beginning of creation.",
-            readTime: "5 min",
-            sections: [
-                {
-                    heading: "In the Beginning",
-                    text: "Genesis opens with the statement that God created the heavens and the earth. The chapter presents creation as an ordered account, describing light, sky, land, vegetation, celestial lights, living creatures, and humanity."
-                },
-                {
-                    heading: "Humanity in God's Image",
-                    text: "Genesis 1:26-27 describes humanity as created in the image of God. Both male and female are included in this description. Humanity is given responsibility to care for the earth."
-                },
-                {
-                    heading: "The Seventh Day",
-                    text: "Genesis 2:1-3 describes God resting on the seventh day after completing the work of creation. The day is blessed and made holy."
-                }
-            ],
-            facts: [
-                "Genesis is the first book of the Bible.",
-                "Genesis 1 describes the creation of the world.",
-                "Humanity is described as created in God's image."
-            ],
-            question: "According to Genesis 1:26-27, how is humanity described?",
-            options: [
-                "Created in the image of God",
-                "Created before the heavens",
-                "Created as angels",
-                "Created without responsibility"
-            ],
-            answer: 0,
-            explanation: "Genesis 1:26-27 describes humanity as created in the image and likeness of God."
+            id:1, title:"The Beginning of Creation",
+            category:"OLD TESTAMENT", reference:"Genesis 1",
+            description:"Discover how God created the heavens and the earth.",
+            content:"Genesis opens with the account of creation. God creates light, the sky, land, plants, heavenly lights, animals, and humanity. The chapter presents God as the Creator of all things.",
+            question:"According to Genesis 1, who created the heavens and the earth?",
+            answers:["Moses","God","Abraham","Noah"], correct:1,
+            explanation:"Genesis 1:1 identifies God as the Creator."
         },
         {
-            id: 2,
-            title: "The Story of Noah",
-            category: "OLD TESTAMENT",
-            reference: "Genesis 6-9",
-            description: "Learn about Noah, the ark, the flood, and God's covenant.",
-            readTime: "6 min",
-            sections: [
-                {
-                    heading: "Noah's Story",
-                    text: "Genesis describes Noah as a righteous man in his generation who walked with God. The account takes place during a time when violence and corruption had spread across the earth."
-                },
-                {
-                    heading: "The Ark",
-                    text: "God instructed Noah to build an ark. Noah, his family, and the animals entered it before the flood described in the narrative."
-                },
-                {
-                    heading: "The Covenant",
-                    text: "After the flood, Genesis 9 describes God's covenant with Noah and every living creature. The rainbow is given as the sign of this covenant."
-                }
-            ],
-            facts: [
-                "Noah's story is found in Genesis.",
-                "Noah built an ark according to God's instructions.",
-                "The rainbow is the sign of God's covenant in Genesis 9."
-            ],
-            question: "What sign did God give as a reminder of the covenant with Noah?",
-            options: [
-                "A burning bush",
-                "A rainbow",
-                "A pillar of fire",
-                "A star"
-            ],
-            answer: 1,
-            explanation: "Genesis 9:12-17 identifies the rainbow as the sign of God's covenant."
+            id:2, title:"The Story of Noah",
+            category:"OLD TESTAMENT", reference:"Genesis 6–9",
+            description:"Learn about Noah, the ark, and God's covenant.",
+            content:"Noah obeyed God's instructions to build an ark. After the flood, God established a covenant with Noah and gave the rainbow as its sign.",
+            question:"What was the sign of God's covenant with Noah?",
+            answers:["A burning bush","A rainbow","A dove","A star"], correct:1,
+            explanation:"The rainbow was given as the sign of God's covenant."
         },
         {
-            id: 3,
-            title: "Abraham: A Journey of Faith",
-            category: "OLD TESTAMENT",
-            reference: "Genesis 12, 15, 17",
-            description: "Discover Abraham's calling and the promises made to him.",
-            readTime: "6 min",
-            sections: [
-                {
-                    heading: "The Call",
-                    text: "In Genesis 12, God called Abram to leave his country, his relatives, and his father's household and go to a land that God would show him."
-                },
-                {
-                    heading: "The Promise",
-                    text: "God promised to make Abram into a great nation and to bless him. The promise also included blessing for all the families of the earth through him."
-                },
-                {
-                    heading: "A New Name",
-                    text: "Genesis 17 records God changing Abram's name to Abraham and Sarai's name to Sarah. Abraham is also told that Sarah will bear a son named Isaac."
-                }
-            ],
-            facts: [
-                "Abraham was originally named Abram.",
-                "God called Abraham to leave his homeland.",
-                "Isaac was the son promised to Abraham and Sarah."
-            ],
-            question: "What was Abraham's original name?",
-            options: [
-                "Jacob",
-                "Isaac",
-                "Abram",
-                "Joseph"
-            ],
-            answer: 2,
-            explanation: "Genesis 17:5 records that God changed Abram's name to Abraham."
+            id:3, title:"The Call of Abraham",
+            category:"OLD TESTAMENT", reference:"Genesis 12",
+            description:"Explore Abraham's journey of faith.",
+            content:"God called Abram to leave his country and go to a land God would show him. God promised to make him a great nation and bless the families of the earth through him.",
+            question:"What did God ask Abram to leave?",
+            answers:["His country and family home","His sheep only","His friends at the market","His tent"], correct:0,
+            explanation:"God called Abram to leave his country, his kindred, and his father's house."
         },
         {
-            id: 4,
-            title: "Moses and the Exodus",
-            category: "OLD TESTAMENT",
-            reference: "Exodus 3, 12-14",
-            description: "Learn how Moses led the Israelites out of Egypt.",
-            readTime: "7 min",
-            sections: [
-                {
-                    heading: "The Calling of Moses",
-                    text: "In Exodus 3, God called Moses through the burning bush and sent him to lead the Israelites out of slavery in Egypt."
-                },
-                {
-                    heading: "The Passover",
-                    text: "Exodus 12 describes the first Passover. Israelite households followed God's instructions, and the event became a lasting memorial of their deliverance from Egypt."
-                },
-                {
-                    heading: "Crossing the Sea",
-                    text: "Exodus 14 describes the Israelites crossing the sea as God made a way for them to escape the Egyptian army."
-                }
-            ],
-            facts: [
-                "Moses was called through the burning bush.",
-                "The Passover is described in Exodus 12.",
-                "The crossing of the sea is described in Exodus 14."
-            ],
-            question: "How did God first call Moses in Exodus 3?",
-            options: [
-                "Through a dream",
-                "Through a burning bush",
-                "Through an angel in a cave",
-                "Through a letter"
-            ],
-            answer: 1,
-            explanation: "Exodus 3 describes God speaking to Moses from a burning bush."
+            id:4, title:"Moses and the Exodus",
+            category:"OLD TESTAMENT", reference:"Exodus 3–14",
+            description:"Learn how God delivered Israel from Egypt.",
+            content:"God called Moses to lead the Israelites out of slavery in Egypt. Through Moses, God confronted Pharaoh and led the people toward freedom.",
+            question:"Who led the Israelites out of Egypt?",
+            answers:["Aaron","Joshua","Moses","David"], correct:2,
+            explanation:"God appointed Moses to lead Israel out of Egypt."
         },
         {
-            id: 5,
-            title: "David: The Shepherd King",
-            category: "OLD TESTAMENT",
-            reference: "1 Samuel 16-17",
-            description: "Explore David's early life and his encounter with Goliath.",
-            readTime: "6 min",
-            sections: [
-                {
-                    heading: "David Is Chosen",
-                    text: "In 1 Samuel 16, Samuel anointed David, the youngest son of Jesse. David was a shepherd before he became king of Israel."
-                },
-                {
-                    heading: "David and Goliath",
-                    text: "In 1 Samuel 17, David faced Goliath, a Philistine warrior. David trusted in the Lord rather than relying on conventional weapons or armor."
-                },
-                {
-                    heading: "A King of Israel",
-                    text: "David eventually became king of Israel. The biblical books of Samuel, Kings, and Chronicles describe different parts of his life and reign."
-                }
-            ],
-            facts: [
-                "David was the son of Jesse.",
-                "David was a shepherd before becoming king.",
-                "The encounter with Goliath is recorded in 1 Samuel 17."
-            ],
-            question: "Who was David's father?",
-            options: [
-                "Saul",
-                "Samuel",
-                "Jesse",
-                "Solomon"
-            ],
-            answer: 2,
-            explanation: "1 Samuel 16 identifies Jesse as David's father."
+            id:5, title:"David and Goliath",
+            category:"OLD TESTAMENT", reference:"1 Samuel 17",
+            description:"A young shepherd faces a giant warrior.",
+            content:"David trusted God when he faced Goliath. Though others feared the giant, David believed that the battle belonged to the Lord.",
+            question:"Who defeated Goliath?",
+            answers:["Saul","David","Jonathan","Samuel"], correct:1,
+            explanation:"David defeated Goliath while trusting in the Lord."
         },
         {
-            id: 6,
-            title: "Jesus and the Kingdom of God",
-            category: "NEW TESTAMENT",
-            reference: "Matthew 4:17; Mark 1:14-15",
-            description: "Understand the central message of Jesus' public ministry.",
-            readTime: "7 min",
-            sections: [
-                {
-                    heading: "The Beginning of His Ministry",
-                    text: "The Gospels describe Jesus beginning his public ministry after his baptism and temptation in the wilderness."
-                },
-                {
-                    heading: "The Message",
-                    text: "Matthew 4:17 records Jesus calling people to repent because the kingdom of heaven had drawn near. Mark 1:15 also records his message about the kingdom of God."
-                },
-                {
-                    heading: "Following Jesus",
-                    text: "Jesus called disciples to follow him. His ministry included teaching, healing, proclaiming God's kingdom, and calling people to a changed life."
-                }
-            ],
-            facts: [
-                "Jesus began his public ministry in Galilee.",
-                "Jesus called people to repent and believe the good news.",
-                "The Gospels record his teaching, healing, death, and resurrection."
-            ],
-            question: "According to Mark 1:15, what did Jesus call people to do?",
-            options: [
-                "Build a temple",
-                "Repent and believe the good news",
-                "Become Roman citizens",
-                "Travel to Egypt"
-            ],
-            answer: 1,
-            explanation: "Mark 1:15 records Jesus calling people to repent and believe the good news."
+            id:6, title:"The Birth of Jesus",
+            category:"NEW TESTAMENT", reference:"Luke 2",
+            description:"Read about the birth of Jesus Christ.",
+            content:"Jesus was born in Bethlehem. Angels announced his birth to shepherds, who went to see the child and praised God.",
+            question:"Where was Jesus born?",
+            answers:["Nazareth","Jerusalem","Bethlehem","Capernaum"], correct:2,
+            explanation:"Jesus was born in Bethlehem."
         },
         {
-            id: 7,
-            title: "The Parable of the Good Samaritan",
-            category: "NEW TESTAMENT",
-            reference: "Luke 10:25-37",
-            description: "Discover the meaning of Jesus' teaching about loving your neighbor.",
-            readTime: "6 min",
-            sections: [
-                {
-                    heading: "A Question About Neighborly Love",
-                    text: "In Luke 10, a lawyer asked Jesus what he must do to inherit eternal life. Jesus discussed loving God and loving one's neighbor."
-                },
-                {
-                    heading: "The Story",
-                    text: "Jesus told a story about a man who was attacked by robbers. A priest and a Levite passed by, but a Samaritan stopped to help the injured man."
-                },
-                {
-                    heading: "The Lesson",
-                    text: "Jesus asked which person had acted as a neighbor. The answer was the one who showed mercy. Jesus then told the listener to go and do likewise."
-                }
-            ],
-            facts: [
-                "The parable is recorded in Luke 10.",
-                "A Samaritan helped the injured traveler.",
-                "Jesus taught the listener to show mercy."
-            ],
-            question: "Who helped the injured man in Jesus' parable?",
-            options: [
-                "A priest",
-                "A Levite",
-                "A Samaritan",
-                "A Roman soldier"
-            ],
-            answer: 2,
-            explanation: "Luke 10:33-35 describes the Samaritan stopping to care for the injured man."
+            id:7, title:"The Good Samaritan",
+            category:"NEW TESTAMENT", reference:"Luke 10:25–37",
+            description:"Understand what it means to love your neighbor.",
+            content:"Jesus told a story about a Samaritan who helped an injured man when others passed by. The story teaches compassion through action.",
+            question:"Who helped the injured man?",
+            answers:["A priest","A Levite","A Samaritan","A soldier"], correct:2,
+            explanation:"The Samaritan stopped and cared for the injured man."
         },
         {
-            id: 8,
-            title: "The Resurrection of Jesus",
-            category: "NEW TESTAMENT",
-            reference: "Matthew 28; Luke 24; John 20",
-            description: "Study the Gospel accounts of the resurrection.",
-            readTime: "7 min",
-            sections: [
-                {
-                    heading: "The Empty Tomb",
-                    text: "The four Gospels record that Jesus' followers found the tomb empty on the first day of the week after his crucifixion."
-                },
-                {
-                    heading: "The Announcement",
-                    text: "In Matthew 28, an angel announced that Jesus had risen. The women who visited the tomb were instructed to tell the disciples."
-                },
-                {
-                    heading: "The Christian Message",
-                    text: "The resurrection is central to Christian belief. In 1 Corinthians 15, Paul connects the resurrection of Jesus with the hope of resurrection for believers."
-                }
-            ],
-            facts: [
-                "The resurrection accounts appear in all four Gospels.",
-                "The women who visited the tomb were among the first witnesses described.",
-                "Paul discusses the resurrection in 1 Corinthians 15."
-            ],
-            question: "Which Gospel records the empty tomb and the angel's announcement that Jesus had risen?",
-            options: [
-                "Matthew",
-                "Romans",
-                "Genesis",
-                "Exodus"
-            ],
-            answer: 0,
-            explanation: "Matthew 28 records the empty tomb and the angel's announcement."
+            id:8, title:"The Resurrection",
+            category:"NEW TESTAMENT", reference:"Luke 24",
+            description:"Discover the message of the empty tomb.",
+            content:"The women who went to Jesus' tomb found it empty. They heard the announcement that Jesus had risen.",
+            question:"What did the women find at Jesus' tomb?",
+            answers:["A sealed tomb","An empty tomb","A new temple","A written law"], correct:1,
+            explanation:"Jesus had risen, and the tomb was empty."
         }
     ];
 
-    const defaultPlayer = {
-        xp: 0,
-        level: 1,
-        completedLessons: [],
-        passedQuizzes: [],
-        favorites: [],
-        completedQuests: 0,
-        journal: [],
-        dailyClaims: [],
-        lastVisit: "",
-        streak: 0
-    };
+    const explorerData = [
+        ["Adam","PERSON","The first man in the biblical account.","Genesis 2"],
+        ["Eve","PERSON","The first woman in the biblical account.","Genesis 2"],
+        ["Noah","PERSON","Built the ark and survived the flood.","Genesis 6"],
+        ["Abraham","PERSON","Received God's promises and became the father of a nation.","Genesis 12"],
+        ["Moses","PERSON","Led Israel out of Egypt.","Exodus 3"],
+        ["David","PERSON","King of Israel who defeated Goliath.","1 Samuel 17"],
+        ["Solomon","PERSON","King known for wisdom.","1 Kings 3"],
+        ["Mary","PERSON","Mother of Jesus.","Luke 1"],
+        ["Peter","PERSON","One of Jesus' disciples.","Matthew 4"],
+        ["Paul","PERSON","Apostle who carried the gospel to many places.","Acts 9"],
+        ["Jerusalem","PLACE","A central city in biblical history.","2 Samuel 5"],
+        ["Bethlehem","PLACE","The birthplace of Jesus.","Luke 2"],
+        ["Nazareth","PLACE","The town where Jesus grew up.","Luke 4"],
+        ["Egypt","PLACE","The land where the Israelites lived in slavery.","Exodus 1"],
+        ["Mount Sinai","PLACE","The place where Moses received God's commandments.","Exodus 19"],
+        ["Creation","EVENT","The beginning of the heavens and the earth.","Genesis 1"],
+        ["The Exodus","EVENT","Israel's departure from Egypt.","Exodus 12"],
+        ["The Resurrection","EVENT","Jesus rises from the dead.","Luke 24"]
+    ];
 
-    let player = loadPlayer();
-    let currentLessonId = null;
-    let selectedAnswer = null;
-    let quizAnswered = false;
-    let currentFilter = "all";
-    let toastTimer = null;
+    const timelineData = [
+        ["Creation","God creates the heavens and the earth.","Genesis 1"],
+        ["The Fall","Adam and Eve disobey God.","Genesis 3"],
+        ["The Flood","Noah and his family enter the ark.","Genesis 6–9"],
+        ["Abraham's Call","God calls Abram and makes promises to him.","Genesis 12"],
+        ["Joseph in Egypt","Joseph rises to leadership in Egypt.","Genesis 37–50"],
+        ["The Exodus","God delivers Israel from Egypt.","Exodus 12–14"],
+        ["The Ten Commandments","Moses receives God's commandments.","Exodus 20"],
+        ["The Kingdom of David","David becomes king over Israel.","2 Samuel 5"],
+        ["The Exile","Judah is taken into exile in Babylon.","2 Kings 25"],
+        ["The Birth of Jesus","Jesus is born in Bethlehem.","Luke 2"],
+        ["The Ministry of Jesus","Jesus teaches, heals, and proclaims God's kingdom.","Matthew 4"],
+        ["The Crucifixion","Jesus is crucified.","Luke 23"],
+        ["The Resurrection","Jesus rises from the dead.","Luke 24"],
+        ["Pentecost","The Holy Spirit comes upon the disciples.","Acts 2"],
+        ["Paul's Missionary Journeys","Paul travels to share the gospel.","Acts 13–28"]
+    ];
+
+    const codexData = [
+        ["Covenant","A solemn promise or agreement.","Genesis 9"],
+        ["Faith","Trust and confidence in God.","Hebrews 11"],
+        ["Grace","God's undeserved favor.","Ephesians 2"],
+        ["Prayer","Speaking and communicating with God.","Matthew 6"],
+        ["Salvation","Deliverance from sin through Jesus Christ.","Romans 10"],
+        ["Repentance","Turning away from sin and turning toward God.","Acts 3"],
+        ["Forgiveness","Releasing a debt or offense.","Matthew 6"],
+        ["Worship","Honoring and praising God.","John 4"],
+        ["Wisdom","Understanding and living according to God's truth.","Proverbs 1"],
+        ["Discipleship","Following Jesus and learning from him.","Luke 9"],
+        ["Holy Spirit","God's Spirit who helps and guides believers.","John 14"],
+        ["Resurrection","The raising of the dead to life.","1 Corinthians 15"],
+        ["Kingdom of God","God's reign and rule.","Mark 1"],
+        ["Love","The greatest commandment and the way of Christ.","1 Corinthians 13"]
+    ];
+
+    const dailyStudies = [
+        ["Knowing God","Read about God's creation and power.","Genesis 1"],
+        ["Learning to Trust","Explore Abraham's journey of faith.","Genesis 12"],
+        ["Courage in Faith","Read about David and Goliath.","1 Samuel 17"],
+        ["The Teachings of Jesus","Read the Sermon on the Mount.","Matthew 5"],
+        ["Love Your Neighbor","Discover the Good Samaritan.","Luke 10"],
+        ["The Power of Prayer","Read what Jesus taught about prayer.","Matthew 6"],
+        ["Hope in the Resurrection","Read the account of the empty tomb.","Luke 24"]
+    ];
+
+    function freshPlayer() {
+        return {
+            xp:0, level:1, readCount:0, streak:0,
+            lastVisit:null, lastRead:null,
+            bookmarks:[], journal:[], completedLessons:[],
+            completedQuizzes:[], completedDaily:[],
+            readChapters:[], achievements:[]
+        };
+    }
+
+    let player;
 
     function loadPlayer() {
         try {
-            const saved = localStorage.getItem(STORAGE_KEY);
-
-            if (!saved) return { ...defaultPlayer };
-
-            const data = JSON.parse(saved);
-
-            return {
-                ...defaultPlayer,
-                ...data,
-                completedLessons: Array.isArray(data.completedLessons) ? data.completedLessons : [],
-                passedQuizzes: Array.isArray(data.passedQuizzes) ? data.passedQuizzes : [],
-                favorites: Array.isArray(data.favorites) ? data.favorites : [],
-                journal: Array.isArray(data.journal) ? data.journal : [],
-                dailyClaims: Array.isArray(data.dailyClaims) ? data.dailyClaims : []
-            };
-        } catch (error) {
-            console.error("Could not load saved progress:", error);
-            return { ...defaultPlayer };
+            const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+            player = Object.assign(freshPlayer(), saved || {});
+        } catch {
+            player = freshPlayer();
         }
+
+        [
+            "bookmarks","journal","completedLessons","completedQuizzes",
+            "completedDaily","readChapters","achievements"
+        ].forEach(key => {
+            if (!Array.isArray(player[key])) player[key] = [];
+        });
+
+        player.xp = Number(player.xp) || 0;
+        player.readCount = Number(player.readCount) || 0;
+        player.level = Math.max(1, Math.floor(player.xp / 100) + 1);
     }
 
     function savePlayer() {
-        try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(player));
-        } catch (error) {
-            console.error("Could not save progress:", error);
-            showToast("Unable to save. Check your browser storage.");
-        }
-    }
-
-    function todayKey() {
-        const date = new Date();
-        return date.getFullYear() + "-" +
-            String(date.getMonth() + 1).padStart(2, "0") + "-" +
-            String(date.getDate()).padStart(2, "0");
-    }
-
-    function updateStreak() {
-        const today = todayKey();
-
-        if (player.lastVisit === today) return;
-
-        const yesterdayDate = new Date();
-        yesterdayDate.setDate(yesterdayDate.getDate() - 1);
-
-        const yesterday =
-            yesterdayDate.getFullYear() + "-" +
-            String(yesterdayDate.getMonth() + 1).padStart(2, "0") + "-" +
-            String(yesterdayDate.getDate()).padStart(2, "0");
-
-        if (player.lastVisit === yesterday) {
-            player.streak++;
-        } else {
-            player.streak = 1;
-        }
-
-        player.lastVisit = today;
-        savePlayer();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(player));
     }
 
     function escapeHTML(value) {
-        return String(value).replace(/[&<>"']/g, function (character) {
-            return {
-                "&": "&amp;",
-                "<": "&lt;",
-                ">": "&gt;",
-                '"': "&quot;",
-                "'": "&#039;"
-            }[character];
-        });
+        return String(value ?? "").replace(/[&<>"']/g, char => ({
+            "&":"&amp;","<":"&lt;",">":"&gt;",
+            '"':"&quot;","'":"&#039;"
+        })[char]);
     }
 
-    function showToast(message) {
-        const toast = document.getElementById("toast");
-        if (!toast) return;
-
-        toast.textContent = message;
-        toast.classList.add("show");
-
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(function () {
-            toast.classList.remove("show");
-        }, 2600);
+    function toast(message) {
+        const el = $("toast");
+        if (!el) return;
+        el.textContent = message;
+        el.classList.add("show");
+        clearTimeout(toast.timer);
+        toast.timer = setTimeout(() => el.classList.remove("show"), 2600);
     }
 
-    function showPage(pageId) {
-        document.querySelectorAll(".page").forEach(page => {
-            page.classList.remove("active");
+    function showPage(page) {
+        document.querySelectorAll(".page").forEach(section => {
+            section.classList.toggle("active", section.id === page);
         });
 
-        const target = document.getElementById(pageId);
+        document.querySelectorAll("[data-page]").forEach(button => {
+            button.classList.toggle("active", button.dataset.page === page);
+        });
 
-        if (target) target.classList.add("active");
+        window.scrollTo({top:0, behavior:"smooth"});
+    }
 
-        document.querySelectorAll(".nav-button").forEach(button => {
-            button.classList.toggle(
-                "active",
-                button.dataset.page === pageId
+    function currentBook() {
+        return books.find(book => book.slug === current.slug) || books[0];
+    }
+
+    let current = {slug:"gen", chapter:1, verses:[]};
+    let activeLesson = null;
+
+    function fillBookSelect() {
+        const select = $("book-select");
+        if (!select) return;
+
+        select.innerHTML = books.map(book =>
+            `<option value="${book.slug}">${escapeHTML(book.name)}</option>`
+        ).join("");
+
+        select.value = current.slug;
+        fillChapterSelect();
+    }
+
+    function fillChapterSelect() {
+        const select = $("chapter-select");
+        if (!select) return;
+
+        const book = currentBook();
+        select.innerHTML = Array.from({length:book.chapters}, (_,i) =>
+            `<option value="${i+1}">${i+1}</option>`
+        ).join("");
+
+        select.value = String(current.chapter);
+    }
+
+    async function loadChapter(bookSlug, chapter, targetVerse = null) {
+        const book = books.find(item => item.slug === bookSlug);
+        if (!book) return;
+
+        current.slug = book.slug;
+        current.chapter = Math.min(Math.max(1, Number(chapter) || 1), book.chapters);
+
+        if ($("book-select")) $("book-select").value = book.slug;
+        fillChapterSelect();
+
+        const title = $("reader-title");
+        const content = $("bible-content");
+
+        if (title) title.textContent = `${book.name} ${current.chapter} · ESV`;
+        if (content) content.innerHTML = `<p>Loading ESV Scripture...</p>`;
+
+        if (!ESV_PROXY_URL || ESV_PROXY_URL.includes("YOUR_CLOUDFLARE")) {
+            if (content) content.innerHTML =
+                `<p>ESV connection is not configured yet. We will connect your secure Cloudflare Worker next.</p>`;
+            return;
+        }
+
+        try {
+            const reference = `${book.name} ${current.chapter}`;
+            const response = await fetch(
+                `${ESV_PROXY_URL}?reference=${encodeURIComponent(reference)}`
             );
-        });
 
-        window.scrollTo({ top: 0, behavior: "smooth" });
+            if (!response.ok) throw new Error(`Request failed (${response.status})`);
+
+            const data = await response.json();
+            const passage = data.passages?.[0] || data.text || data.content;
+
+            if (!passage) throw new Error("No passage text was returned.");
+
+            if (Array.isArray(passage)) {
+                current.verses = passage.map((text,index) => ({
+                    verse:index+1, text:String(text)
+                }));
+            } else {
+                current.verses = [{
+                    verse:null, text:String(passage)
+                }];
+            }
+
+            if (content) {
+                content.innerHTML = current.verses.map(item => `
+                    <div class="verse-row" id="verse-${item.verse || 1}">
+                        ${item.verse ? `<span class="verse-number">${item.verse}</span>` : ""}
+                        <span>${escapeHTML(item.text)}</span>
+                    </div>
+                `).join("");
+            }
+
+            player.lastRead = {
+                slug:book.slug, book:book.name, chapter:current.chapter
+            };
+
+            const chapterKey = `${book.slug}-${current.chapter}`;
+            if (!player.readChapters.includes(chapterKey)) {
+                player.readChapters.push(chapterKey);
+                player.readCount = player.readChapters.length;
+                addXP(10, "Chapter read");
+            }
+
+            savePlayer();
+            renderDashboard();
+
+            if (targetVerse) {
+                setTimeout(() => {
+                    const target = document.getElementById(`verse-${targetVerse}`);
+                    target?.scrollIntoView({behavior:"smooth",block:"center"});
+                    target?.classList.add("highlight");
+                }, 200);
+            }
+
+        } catch (error) {
+            console.error(error);
+            if (content) content.innerHTML =
+                `<p>Unable to load the ESV passage. Check your connection and try again.</p>`;
+            toast("Could not load Scripture.");
+        }
     }
 
-    function levelForXP(xp) {
-        return Math.floor(xp / 100) + 1;
-    }
-
-    function rankForLevel(level) {
-        if (level >= 20) return "WISDOM KEEPER";
-        if (level >= 15) return "SCRIPTURE MASTER";
-        if (level >= 10) return "FAITHFUL SCHOLAR";
-        if (level >= 5) return "BIBLE EXPLORER";
-        if (level >= 3) return "LEARNER";
-        return "SEEKER";
-    }
-
-    function rankDescription(level) {
-        if (level >= 20) return "Your journey has reached a great milestone.";
-        if (level >= 15) return "You have gained deep learning experience.";
-        if (level >= 10) return "You are building strong Bible knowledge.";
-        if (level >= 5) return "Your knowledge continues to grow.";
-        if (level >= 3) return "You are making steady progress.";
-        return "Your adventure is just beginning.";
-    }
-
-    function addXP(amount) {
-        const oldLevel = levelForXP(player.xp);
-
+    function addXP(amount, reason = "Quest completed") {
+        const oldLevel = player.level;
         player.xp += amount;
-        player.level = levelForXP(player.xp);
-
+        player.level = Math.floor(player.xp / 100) + 1;
         savePlayer();
-        renderDashboard();
-        renderAchievements();
 
         if (player.level > oldLevel) {
-            showLevelUp();
+            const popup = $("level-up-popup");
+            if (popup) {
+                if ($("new-level")) $("new-level").textContent = player.level;
+                popup.classList.add("active");
+            }
+            toast(`Level up! You reached Level ${player.level}.`);
         } else {
-            showToast("+" + amount + " XP earned!");
+            toast(`+${amount} XP · ${reason}`);
         }
+        renderDashboard();
+        renderAchievements();
     }
 
-    function showLevelUp() {
-        const popup = document.getElementById("level-up-popup");
-        document.getElementById("new-level").textContent =
-            "LEVEL " + player.level;
-
-        popup.classList.add("show");
-
-        createParticles();
-    }
-
-    function closeLevelUp() {
-        document.getElementById("level-up-popup").classList.remove("show");
-    }
-
-    function createParticles() {
-        const popup = document.getElementById("level-up-popup");
-
-        for (let i = 0; i < 24; i++) {
-            const particle = document.createElement("div");
-            particle.textContent = "✦";
-            particle.style.position = "fixed";
-            particle.style.left = "50%";
-            particle.style.top = "50%";
-            particle.style.color = i % 2 === 0 ? "#f2d99b" : "#8bdcff";
-            particle.style.fontSize = (10 + Math.random() * 13) + "px";
-            particle.style.pointerEvents = "none";
-            particle.style.zIndex = "550";
-
-            const angle = Math.random() * Math.PI * 2;
-            const distance = 80 + Math.random() * 150;
-
-            particle.animate([
-                {
-                    transform: "translate(-50%, -50%) scale(0.4)",
-                    opacity: 1
-                },
-                {
-                    transform:
-                        "translate(" +
-                        (Math.cos(angle) * distance - 50) + "px, " +
-                        (Math.sin(angle) * distance - 50) + "px) scale(1.3)",
-                    opacity: 0
-                }
-            ], {
-                duration: 1000,
-                easing: "ease-out"
-            });
-
-            popup.appendChild(particle);
-            setTimeout(() => particle.remove(), 1050);
-        }
-    }
-
-    function isUnlocked(lessonId) {
-        if (lessonId === 1) return true;
-
-        return player.completedLessons.includes(lessonId - 1);
-    }
-
-    function getLesson(id) {
-        return lessons.find(lesson => lesson.id === Number(id));
-    }
-
-    function getNextLesson() {
-        return lessons.find(lesson =>
-            isUnlocked(lesson.id) &&
-            !player.completedLessons.includes(lesson.id)
-        ) || lessons[0];
-    }
-
-    function dailyQuestClaimed(id) {
-        return player.dailyClaims.some(claim =>
-            claim.date === todayKey() && claim.id === id
-        );
-    }
-
-    function claimDailyQuest(id) {
-        if (dailyQuestClaimed(id)) return false;
-
-        player.dailyClaims.push({
-            id: id,
-            date: todayKey()
-        });
-
-        player.completedQuests++;
-        savePlayer();
-        addXP(10);
-
-        return true;
+    function getRank(level) {
+        if (level >= 30) return ["Faithful Servant","A life devoted to God's Word."];
+        if (level >= 20) return ["Scripture Master","Growing in wisdom and understanding."];
+        if (level >= 10) return ["Bible Scholar","A committed student of Scripture."];
+        if (level >= 5) return ["Disciple","Growing through daily study."];
+        return ["Beginner","Your journey through Scripture begins."];
     }
 
     function renderDashboard() {
-        const level = levelForXP(player.xp);
-        const currentLevelXP = player.xp % 100;
+        const rank = getRank(player.level);
 
-        player.level = level;
+        if ($("player-level")) $("player-level").textContent = player.level;
+        if ($("top-level")) $("top-level").textContent = player.level;
+        if ($("player-rank")) $("player-rank").textContent = rank[0];
+        if ($("rank-description")) $("rank-description").textContent = rank[1];
+        if ($("player-xp")) $("player-xp").textContent = player.xp;
+        if ($("xp-progress")) $("xp-progress").style.width = `${player.xp % 100}%`;
+        if ($("read-count")) $("read-count").textContent = player.readCount;
+        if ($("bookmark-count")) $("bookmark-count").textContent = player.bookmarks.length;
+        if ($("streak-count")) $("streak-count").textContent = player.streak;
 
-        document.getElementById("top-level").textContent = level;
-        document.getElementById("player-level").textContent = level;
-        document.getElementById("player-xp").textContent =
-            currentLevelXP + " / 100 XP";
-
-        document.getElementById("xp-progress").style.width =
-            currentLevelXP + "%";
-
-        document.getElementById("player-rank").textContent =
-            rankForLevel(level);
-
-        document.getElementById("rank-description").textContent =
-            rankDescription(level);
-
-        document.getElementById("completed-count").textContent =
-            player.completedLessons.length;
-
-        document.getElementById("quiz-count").textContent =
-            player.passedQuizzes.length;
-
-        document.getElementById("streak-count").textContent =
-            player.streak;
-
-        document.getElementById("quest-date").textContent =
-            new Date().toLocaleDateString("en-US", {
-                month: "short",
-                day: "numeric"
-            }).toUpperCase();
+        const continueButton = $("continue-reading");
+        if (continueButton) {
+            continueButton.textContent = player.lastRead
+                ? `Continue ${player.lastRead.book} ${player.lastRead.chapter}`
+                : "Start Reading";
+        }
 
         renderDailyQuests();
-        renderContinueLesson();
         renderDashboardAchievements();
     }
 
     function renderDailyQuests() {
-        const container = document.getElementById("daily-quest-list");
+        const list = $("daily-quest-list");
+        if (!list) return;
 
-        const quests = [
-            {
-                id: "read",
-                title: "Read a Bible Lesson",
-                description: "Complete one lesson in the Bible Library.",
-                action: "go-library"
-            },
-            {
-                id: "quiz",
-                title: "Test Your Knowledge",
-                description: "Pass a Bible lesson quiz.",
-                action: "go-library"
-            },
-            {
-                id: "reflect",
-                title: "Write a Reflection",
-                description: "Save one personal journal entry.",
-                action: "go-journal"
-            }
-        ];
+        const today = new Date().toISOString().slice(0,10);
+        const done = player.completedDaily.includes(today);
 
-        container.innerHTML = quests.map(quest => {
-            const done = dailyQuestClaimed(quest.id);
-
-            return `
-                <div class="quest-item">
-                    <div class="quest-top">
-                        <div>
-                            <h3>${escapeHTML(quest.title)}</h3>
-                            <p>${escapeHTML(quest.description)}</p>
-                        </div>
-                        <span class="quest-reward">+10 XP</span>
-                    </div>
-                    <button
-                        data-action="${quest.action}"
-                        ${done ? "disabled" : ""}
-                    >
-                        ${done ? "COMPLETED ✓" : "START QUEST"}
-                    </button>
-                </div>
-            `;
-        }).join("");
-    }
-
-    function renderContinueLesson() {
-        const container = document.getElementById("continue-lesson");
-        const lesson = getNextLesson();
-
-        if (!lesson) {
-            container.innerHTML = '<p class="empty-state">No lessons available.</p>';
-            return;
-        }
-
-        container.innerHTML = `
-            <div class="lesson-card">
-                <div class="lesson-category">${escapeHTML(lesson.category)}</div>
-                <h3>${escapeHTML(lesson.title)}</h3>
-                <p>${escapeHTML(lesson.description)}</p>
-                <div class="lesson-meta">
-                    <span>${escapeHTML(lesson.reference)}</span>
-                    <span>${escapeHTML(lesson.readTime)}</span>
-                </div>
-                <div class="lesson-card-actions">
-                    <button data-open-lesson="${lesson.id}">CONTINUE LEARNING →</button>
-                </div>
+        list.innerHTML = `
+            <div class="quest-card">
+                <h3>Daily Scripture Reading</h3>
+                <p>Read today's selected Bible passage.</p>
+                <button class="secondary-button" data-action="open-daily">Open Study</button>
+                <button class="primary-button" data-action="complete-daily" ${done?"disabled":""}>
+                    ${done?"Completed":"Complete Quest · 20 XP"}
+                </button>
             </div>
-        `;
-    }
-
-    const achievements = [
-        {
-            id: "first_lesson",
-            icon: "📖",
-            title: "First Steps",
-            description: "Complete your first Bible lesson.",
-            condition: () => player.completedLessons.length >= 1
-        },
-        {
-            id: "first_quiz",
-            icon: "🧠",
-            title: "Knowledge Seeker",
-            description: "Pass your first quiz.",
-            condition: () => player.passedQuizzes.length >= 1
-        },
-        {
-            id: "three_lessons",
-            icon: "📚",
-            title: "Book Explorer",
-            description: "Complete three lessons.",
-            condition: () => player.completedLessons.length >= 3
-        },
-        {
-            id: "five_lessons",
-            icon: "🏅",
-            title: "Dedicated Learner",
-            description: "Complete five lessons.",
-            condition: () => player.completedLessons.length >= 5
-        },
-        {
-            id: "all_lessons",
-            icon: "👑",
-            title: "Bible Scholar",
-            description: "Complete all available lessons.",
-            condition: () => player.completedLessons.length >= lessons.length
-        },
-        {
-            id: "level_five",
-            icon: "✨",
-            title: "Rising Adventurer",
-            description: "Reach Level 5.",
-            condition: () => levelForXP(player.xp) >= 5
-        },
-        {
-            id: "streak_three",
-            icon: "🔥",
-            title: "Faithful Steps",
-            description: "Reach a three-day streak.",
-            condition: () => player.streak >= 3
-        },
-        {
-            id: "journal_one",
-            icon: "✍️",
-            title: "Reflective Heart",
-            description: "Save your first journal entry.",
-            condition: () => player.journal.length >= 1
-        },
-        {
-            id: "favorite_one",
-            icon: "⭐",
-            title: "Favorite Finder",
-            description: "Save a favorite lesson.",
-            condition: () => player.favorites.length >= 1
-        }
-    ];
-
-    function renderAchievementItem(achievement, large = false) {
-        const unlocked = achievement.condition();
-
-        return `
-            <div class="achievement-item ${unlocked ? "unlocked" : ""}">
-                <span class="achievement-icon">${achievement.icon}</span>
-                <div>
-                    <strong>${escapeHTML(achievement.title)}</strong>
-                    <p>${escapeHTML(achievement.description)}</p>
-                    <p>${unlocked ? "UNLOCKED ✓" : "LOCKED"}</p>
-                </div>
-            </div>
-        `;
-    }
-
-    function renderAchievements() {
-        const container = document.getElementById("achievement-list");
-        container.innerHTML = achievements.map(item =>
-            renderAchievementItem(item, true)
-        ).join("");
+            <div class="quest-card">
+                <h3>Explore the Bible</h3>
+                <p>Discover a person, place, or event.</p>
+                <button class="secondary-button" data-page="explorer">Explore</button>
+            </div>`;
     }
 
     function renderDashboardAchievements() {
-        const container = document.getElementById("dashboard-achievements");
-        const unlocked = achievements.filter(item => item.condition());
+        const target = $("dashboard-achievements");
+        if (!target) return;
 
-        if (unlocked.length === 0) {
-            container.innerHTML =
-                '<p class="empty-state">Your first achievement is waiting!</p>';
+        const unlocked = player.achievements.slice(0,3);
+        target.innerHTML = unlocked.length
+            ? unlocked.map(name => `<div class="achievement-card">${escapeHTML(name)}</div>`).join("")
+            : `<p>Your achievements will appear here.</p>`;
+    }
+
+    function renderBookmarks() {
+        const target = $("bookmark-list");
+        if (!target) return;
+
+        if (!player.bookmarks.length) {
+            target.innerHTML = "<p>No bookmarks yet. Save a passage while reading.</p>";
             return;
         }
 
-        container.innerHTML = unlocked.slice(0, 3).map(item =>
-            renderAchievementItem(item)
-        ).join("");
-    }
-
-    function renderLibrary() {
-        const container = document.getElementById("lesson-list");
-        const search = document.getElementById("lesson-search").value
-            .trim().toLowerCase();
-
-        const filtered = lessons.filter(lesson => {
-            const completed = player.completedLessons.includes(lesson.id);
-            const unlocked = isUnlocked(lesson.id);
-            const favorite = player.favorites.includes(lesson.id);
-
-            const matchesFilter =
-                currentFilter === "all" ||
-                (currentFilter === "available" && unlocked && !completed) ||
-                (currentFilter === "completed" && completed) ||
-                (currentFilter === "favorites" && favorite);
-
-            const searchable =
-                lesson.title + " " +
-                lesson.category + " " +
-                lesson.reference + " " +
-                lesson.description + " " +
-                lesson.facts.join(" ");
-
-            return matchesFilter &&
-                searchable.toLowerCase().includes(search);
-        });
-
-        if (filtered.length === 0) {
-            container.innerHTML =
-                '<div class="empty-state">No lessons found. Try another search.</div>';
-            return;
-        }
-
-        container.innerHTML = filtered.map(lesson => {
-            const completed = player.completedLessons.includes(lesson.id);
-            const unlocked = isUnlocked(lesson.id);
-            const favorite = player.favorites.includes(lesson.id);
-
-            return `
-                <div class="lesson-card ${unlocked ? "" : "locked-card"}">
-                    <div class="lesson-card-top">
-                        <div>
-                            <div class="lesson-category">
-                                ${escapeHTML(lesson.category)}
-                            </div>
-                            <h3>${escapeHTML(lesson.title)}</h3>
-                        </div>
-                        <span class="completed-tag">
-                            ${completed ? "COMPLETED ✓" : unlocked ? "" : "🔒 LOCKED"}
-                        </span>
-                    </div>
-                    <p>${escapeHTML(lesson.description)}</p>
-                    <div class="lesson-meta">
-                        <span>📖 ${escapeHTML(lesson.reference)}</span>
-                        <span>◷ ${escapeHTML(lesson.readTime)}</span>
-                    </div>
-                    <div class="lesson-card-actions">
-                        <button
-                            data-open-lesson="${lesson.id}"
-                            ${unlocked ? "" : "disabled"}
-                        >
-                            ${completed ? "REVIEW LESSON" : unlocked ? "OPEN LESSON" : "LOCKED"}
-                        </button>
-                        <button
-                            class="favorite-button"
-                            data-favorite="${lesson.id}"
-                            aria-label="Toggle favorite"
-                        >
-                            ${favorite ? "★" : "☆"}
-                        </button>
-                    </div>
-                </div>
-            `;
-        }).join("");
-    }
-
-    function openLesson(id) {
-        const lesson = getLesson(id);
-
-        if (!lesson || !isUnlocked(lesson.id)) {
-            showToast("Complete the previous lesson to unlock this one.");
-            return;
-        }
-
-        currentLessonId = lesson.id;
-
-        const completed = player.completedLessons.includes(lesson.id);
-        const container = document.getElementById("lesson-content");
-
-        container.innerHTML = `
-            <div class="lesson-category">${escapeHTML(lesson.category)}</div>
-            <h2>${escapeHTML(lesson.title)}</h2>
-            <span class="lesson-reference">${escapeHTML(lesson.reference)}</span>
-            <p>${escapeHTML(lesson.description)}</p>
-
-            ${lesson.sections.map(section => `
-                <h3>${escapeHTML(section.heading)}</h3>
-                <p>${escapeHTML(section.text)}</p>
-            `).join("")}
-
-            <div class="lesson-callout">
-                <p><strong>Key Facts to Remember</strong></p>
-                ${lesson.facts.map(fact =>
-                    `<p>• ${escapeHTML(fact)}</p>`
-                ).join("")}
-            </div>
-
-            <p class="tiny-note">
-                Read the full biblical passages in your preferred Bible translation
-                for more context.
-            </p>
-
-            <button
-                class="primary-button full-button"
-                data-action="start-quiz"
-            >
-                TAKE THE QUIZ →
-            </button>
-
-            <button
-                class="secondary-button full-button"
-                data-action="complete-lesson"
-                ${completed ? "disabled" : ""}
-            >
-                ${completed ? "LESSON COMPLETED ✓" : "MARK LESSON AS COMPLETE (+20 XP)"}
-            </button>
-        `;
-
-        showPage("lesson");
-    }
-
-    function markLessonComplete() {
-        if (!currentLessonId) return;
-
-        if (player.completedLessons.includes(currentLessonId)) {
-            showToast("You already completed this lesson.");
-            return;
-        }
-
-        player.completedLessons.push(currentLessonId);
-        savePlayer();
-
-        addXP(20);
-        claimDailyQuest("read");
-
-        renderLibrary();
-        openLesson(currentLessonId);
-        renderDashboard();
-        renderAchievements();
-
-        showToast("Lesson completed!");
-    }
-
-    function startQuiz() {
-        const lesson = getLesson(currentLessonId);
-        if (!lesson) return;
-
-        selectedAnswer = null;
-        quizAnswered = false;
-
-        renderQuiz();
-        showPage("quiz");
-    }
-
-    function renderQuiz() {
-        const lesson = getLesson(currentLessonId);
-        const container = document.getElementById("quiz-content");
-
-        if (!lesson) return;
-
-        container.innerHTML = `
-            <p class="eyebrow">KNOWLEDGE CHALLENGE</p>
-            <h2>${escapeHTML(lesson.title)}</h2>
-            <p class="muted">Choose the correct answer below.</p>
-
-            <p class="quiz-question">
-                ${escapeHTML(lesson.question)}
-            </p>
-
-            <div id="quiz-options">
-                ${lesson.options.map((option, index) => `
-                    <button
-                        class="quiz-option"
-                        data-answer="${index}"
-                    >
-                        ${String.fromCharCode(65 + index)}. ${escapeHTML(option)}
-                    </button>
-                `).join("")}
-            </div>
-
-            <div id="quiz-feedback"></div>
-
-            <button
-                class="primary-button full-button"
-                data-action="submit-quiz"
-            >
-                SUBMIT ANSWER
-            </button>
-        `;
-    }
-
-    function selectQuizAnswer(index) {
-        if (quizAnswered) return;
-
-        selectedAnswer = Number(index);
-
-        document.querySelectorAll(".quiz-option").forEach(button => {
-            button.classList.toggle(
-                "selected",
-                Number(button.dataset.answer) === selectedAnswer
-            );
-        });
-    }
-
-    function submitQuiz() {
-        if (quizAnswered) return;
-
-        if (selectedAnswer === null) {
-            showToast("Choose an answer first.");
-            return;
-        }
-
-        const lesson = getLesson(currentLessonId);
-        if (!lesson) return;
-
-        quizAnswered = true;
-
-        const correct = selectedAnswer === lesson.answer;
-
-        document.querySelectorAll(".quiz-option").forEach(button => {
-            const answer = Number(button.dataset.answer);
-
-            button.disabled = true;
-
-            if (answer === lesson.answer) {
-                button.classList.add("correct");
-            } else if (answer === selectedAnswer) {
-                button.classList.add("incorrect");
-            }
-        });
-
-        const feedback = document.getElementById("quiz-feedback");
-
-        if (correct) {
-            const alreadyPassed = player.passedQuizzes.includes(lesson.id);
-
-            if (!alreadyPassed) {
-                player.passedQuizzes.push(lesson.id);
-                savePlayer();
-                addXP(25);
-                claimDailyQuest("quiz");
-            } else {
-                showToast("Correct! You already earned XP for this quiz.");
-            }
-
-            feedback.className = "quiz-feedback good";
-            feedback.innerHTML =
-                "<strong>Correct answer!</strong><br>" +
-                escapeHTML(lesson.explanation);
-
-        } else {
-            feedback.className = "quiz-feedback bad";
-            feedback.innerHTML =
-                "<strong>Not quite. Keep learning!</strong><br>" +
-                escapeHTML(lesson.explanation);
-        }
-
-        const submitButton = document.querySelector(
-            '[data-action="submit-quiz"]'
-        );
-
-        if (submitButton) {
-            submitButton.textContent = "RETURN TO LESSON";
-            submitButton.dataset.action = "back-lesson";
-        }
-
-        renderDashboard();
-        renderAchievements();
-    }
-
-    function toggleFavorite(id) {
-        id = Number(id);
-
-        if (player.favorites.includes(id)) {
-            player.favorites = player.favorites.filter(item => item !== id);
-            showToast("Removed from favorites.");
-        } else {
-            player.favorites.push(id);
-            showToast("Added to favorites!");
-        }
-
-        savePlayer();
-        renderLibrary();
-        renderAchievements();
-        renderDashboardAchievements();
-    }
-
-    function saveJournal() {
-        const title = document.getElementById("journal-title").value.trim();
-        const reference = document.getElementById("journal-reference").value.trim();
-        const content = document.getElementById("journal-text").value.trim();
-
-        if (!title || !content) {
-            showToast("Please enter a title and reflection.");
-            return;
-        }
-
-        player.journal.unshift({
-            id: Date.now(),
-            title: title,
-            reference: reference,
-            content: content,
-            date: new Date().toLocaleString()
-        });
-
-        savePlayer();
-
-        document.getElementById("journal-title").value = "";
-        document.getElementById("journal-reference").value = "";
-        document.getElementById("journal-text").value = "";
-
-        if (!dailyQuestClaimed("reflect")) {
-            claimDailyQuest("reflect");
-        } else {
-            showToast("Reflection saved!");
-        }
-
-        renderJournal();
-        renderDashboard();
-        renderAchievements();
-    }
-
-    function renderJournal() {
-        const container = document.getElementById("journal-list");
-
-        document.getElementById("journal-count").textContent =
-            player.journal.length + " ENTRIES";
-
-        if (player.journal.length === 0) {
-            container.innerHTML =
-                '<p class="empty-state">Your journal is empty. Save your first reflection above.</p>';
-            return;
-        }
-
-        container.innerHTML = player.journal.map(entry => `
-            <div class="journal-entry">
-                <h3>${escapeHTML(entry.title)}</h3>
-                <p class="journal-date">
-                    ${escapeHTML(entry.date)}
-                    ${entry.reference ? " · " + escapeHTML(entry.reference) : ""}
-                </p>
-                <p>${escapeHTML(entry.content)}</p>
-                <button data-delete-journal="${entry.id}">
-                    DELETE ENTRY
-                </button>
+        target.innerHTML = player.bookmarks.map((item,index) => `
+            <div class="entry-card">
+                <h3>${escapeHTML(item.reference)}</h3>
+                <p>${escapeHTML(item.text || "")}</p>
+                <button class="secondary-button" data-open-bookmark="${index}">Open</button>
+                <button class="danger-button" data-remove-bookmark="${index}">Remove</button>
             </div>
         `).join("");
     }
 
-    function deleteJournalEntry(id) {
-        if (!confirm("Delete this journal entry?")) return;
+    function renderExplorer(query = "") {
+        const target = $("explorer-list");
+        if (!target) return;
 
-        player.journal = player.journal.filter(entry =>
-            String(entry.id) !== String(id)
+        const results = explorerData.filter(item =>
+            item.join(" ").toLowerCase().includes(query.toLowerCase())
         );
 
-        savePlayer();
-        renderJournal();
-        renderAchievements();
-        showToast("Journal entry deleted.");
+        target.innerHTML = results.map(item => `
+            <div class="explorer-card">
+                <small>${escapeHTML(item[1])}</small>
+                <h3>${escapeHTML(item[0])}</h3>
+                <p>${escapeHTML(item[2])}</p>
+                <button class="secondary-button" data-reference="${escapeHTML(item[3])}">Read Scripture</button>
+            </div>
+        `).join("") || "<p>No results found.</p>";
     }
 
-    function exportProgress() {
-        const data = JSON.stringify(player, null, 2);
-        const blob = new Blob([data], { type: "application/json" });
-        const url = URL.createObjectURL(blob);
+    function renderTimeline() {
+        const target = $("timeline-list");
+        if (!target) return;
 
+        target.innerHTML = timelineData.map(item => `
+            <div class="timeline-item">
+                <h3>${escapeHTML(item[0])}</h3>
+                <p>${escapeHTML(item[1])}</p>
+                <button class="secondary-button" data-reference="${escapeHTML(item[2])}">${escapeHTML(item[2])}</button>
+            </div>
+        `).join("");
+    }
+
+    function renderCodex(query = "") {
+        const target = $("codex-list");
+        if (!target) return;
+
+        const results = codexData.filter(item =>
+            item.join(" ").toLowerCase().includes(query.toLowerCase())
+        );
+
+        target.innerHTML = results.map(item => `
+            <div class="codex-card">
+                <h3>${escapeHTML(item[0])}</h3>
+                <p>${escapeHTML(item[1])}</p>
+                <button class="secondary-button" data-reference="${escapeHTML(item[2])}">${escapeHTML(item[2])}</button>
+            </div>
+        `).join("") || "<p>No results found.</p>";
+    }
+
+    function renderDailyStudy() {
+        const day = Math.floor(Date.now() / 86400000) % dailyStudies.length;
+        const study = dailyStudies[day];
+
+        if ($("daily-reading-title")) $("daily-reading-title").textContent = study[0];
+        if ($("daily-reading-description")) $("daily-reading-description").textContent =
+            `${study[1]} Reference: ${study[2]}`;
+    }
+
+    function renderLessons(query = "") {
+        const target = $("lesson-list");
+        if (!target) return;
+
+        const results = lessons.filter(lesson =>
+            `${lesson.title} ${lesson.category} ${lesson.reference}`
+                .toLowerCase().includes(query.toLowerCase())
+        );
+
+        target.innerHTML = results.map(lesson => `
+            <div class="lesson-card">
+                <small>${escapeHTML(lesson.category)}</small>
+                <h3>${escapeHTML(lesson.title)}</h3>
+                <p>${escapeHTML(lesson.description)}</p>
+                <p>${escapeHTML(lesson.reference)}</p>
+                <button class="primary-button" data-open-lesson="${lesson.id}">Start Lesson</button>
+                ${player.completedLessons.includes(lesson.id) ? "<span>✓ Completed</span>" : ""}
+            </div>
+        `).join("") || "<p>No lessons found.</p>";
+    }
+
+    function openLesson(id) {
+        activeLesson = lessons.find(item => item.id === Number(id));
+        if (!activeLesson) return;
+
+        showPage("lesson");
+
+        if ($("lesson-content")) {
+            $("lesson-content").innerHTML = `
+                <div class="content-card">
+                    <small>${escapeHTML(activeLesson.category)}</small>
+                    <h2>${escapeHTML(activeLesson.title)}</h2>
+                    <p>${escapeHTML(activeLesson.content)}</p>
+                    <p><strong>Read:</strong> ${escapeHTML(activeLesson.reference)}</p>
+                    <button class="primary-button" data-start-quiz="${activeLesson.id}">Take Quiz</button>
+                </div>`;
+        }
+    }
+
+    function openQuiz(id) {
+        activeLesson = lessons.find(item => item.id === Number(id));
+        if (!activeLesson) return;
+
+        showPage("quiz");
+
+        const target = $("quiz-content");
+        if (!target) return;
+
+        target.innerHTML = `
+            <div class="content-card">
+                <h2>${escapeHTML(activeLesson.question)}</h2>
+                ${activeLesson.answers.map((answer,index) => `
+                    <button class="quiz-option" data-answer="${index}">${escapeHTML(answer)}</button>
+                `).join("")}
+                <div id="quiz-feedback"></div>
+            </div>`;
+    }
+
+    function answerQuiz(index) {
+        if (!activeLesson) return;
+
+        const feedback = $("quiz-feedback");
+        const correct = Number(index) === activeLesson.correct;
+
+        document.querySelectorAll("[data-answer]").forEach(button => {
+            button.disabled = true;
+            if (Number(button.dataset.answer) === activeLesson.correct) {
+                button.classList.add("correct");
+            } else if (Number(button.dataset.answer) === Number(index)) {
+                button.classList.add("incorrect");
+            }
+        });
+
+        if (feedback) {
+            feedback.innerHTML = `
+                <p>${correct ? "Correct!" : "Not quite."}</p>
+                <p>${escapeHTML(activeLesson.explanation)}</p>
+                <button class="primary-button" data-action="finish-quiz">Continue</button>`;
+        }
+
+        if (correct && !player.completedQuizzes.includes(activeLesson.id)) {
+            player.completedQuizzes.push(activeLesson.id);
+            addXP(20, "Quiz passed");
+        }
+    }
+
+    function finishQuiz() {
+        if (activeLesson && !player.completedLessons.includes(activeLesson.id)) {
+            player.completedLessons.push(activeLesson.id);
+            addXP(20, "Lesson completed");
+        }
+        savePlayer();
+        renderLessons();
+        showPage("library");
+    }
+
+    function renderJournal() {
+        const target = $("journal-list");
+        if (!target) return;
+
+        if ($("journal-count")) $("journal-count").textContent = player.journal.length;
+
+        target.innerHTML = player.journal.map((entry,index) => `
+            <div class="entry-card">
+                <h3>${escapeHTML(entry.title)}</h3>
+                <small>${escapeHTML(entry.reference || "")}</small>
+                <p>${escapeHTML(entry.text)}</p>
+                <button class="danger-button" data-delete-journal="${index}">Delete</button>
+            </div>
+        `).join("") || "<p>Your journal entries will appear here.</p>";
+    }
+
+    function renderAchievements() {
+        const target = $("achievement-list");
+        if (!target) return;
+
+        const achievements = [
+            ["First Chapter","Read your first Bible chapter.",player.readCount >= 1],
+            ["Book Explorer","Read 10 chapters.",player.readCount >= 10],
+            ["Bookmark Keeper","Save your first bookmark.",player.bookmarks.length >= 1],
+            ["Student of Scripture","Complete your first lesson.",player.completedLessons.length >= 1],
+            ["Quiz Starter","Pass your first quiz.",player.completedQuizzes.length >= 1],
+            ["Journal Keeper","Write your first journal entry.",player.journal.length >= 1],
+            ["Level Five","Reach Level 5.",player.level >= 5],
+            ["Bible Explorer","Read 25 chapters.",player.readCount >= 25]
+        ];
+
+        achievements.forEach(item => {
+            if (item[2] && !player.achievements.includes(item[0])) {
+                player.achievements.push(item[0]);
+            }
+        });
+
+        savePlayer();
+
+        target.innerHTML = achievements.map(item => `
+            <div class="achievement-card">
+                <h3>${item[2] ? "✓ " : "🔒 "}${escapeHTML(item[0])}</h3>
+                <p>${escapeHTML(item[1])}</p>
+                <small>${item[2] ? "Unlocked" : "Locked"}</small>
+            </div>
+        `).join("");
+    }
+
+    function parseReference(reference) {
+        const input = reference.trim();
+        const match = input.match(/^(.+?)\s+(\d+)(?::(\d+))?$/);
+        if (!match) return null;
+
+        const bookName = match[1].toLowerCase().replace(/\s+/g," ");
+        const book = books.find(item =>
+            item.name.toLowerCase() === bookName
+        );
+
+        if (!book) return null;
+
+        return {
+            book,
+            chapter:Number(match[2]),
+            verse:match[3] ? Number(match[3]) : null
+        };
+    }
+
+    async function searchBible() {
+        const input = $("bible-search");
+        if (!input || !input.value.trim()) return;
+
+        const parsed = parseReference(input.value);
+        if (!parsed) {
+            toast("Try a reference like John 3 or John 3:16.");
+            return;
+        }
+
+        showPage("bible");
+        await loadChapter(parsed.book.slug,parsed.chapter,parsed.verse);
+    }
+
+    function changeChapter(direction) {
+        let bookIndex = books.findIndex(book => book.slug === current.slug);
+        let chapter = current.chapter + direction;
+
+        if (chapter > currentBook().chapters) {
+            if (bookIndex < books.length - 1) {
+                bookIndex++;
+                chapter = 1;
+            } else return;
+        }
+
+        if (chapter < 1) {
+            if (bookIndex > 0) {
+                bookIndex--;
+                chapter = books[bookIndex].chapters;
+            } else return;
+        }
+
+        loadChapter(books[bookIndex].slug,chapter);
+    }
+
+    function saveBookmark(verseElement) {
+        const verse = verseElement.dataset.verse;
+        const text = verseElement.dataset.text || verseElement.textContent.trim();
+        const book = currentBook();
+        const reference = `${book.name} ${current.chapter}${verse ? ":" + verse : ""}`;
+
+        if (player.bookmarks.some(item => item.reference === reference)) {
+            toast("Already bookmarked.");
+            return;
+        }
+
+        player.bookmarks.push({
+            reference, slug:book.slug, chapter:current.chapter,
+            verse:verse ? Number(verse) : null, text
+        });
+
+        savePlayer();
+        renderBookmarks();
+        renderDashboard();
+        addXP(5,"Bookmark saved");
+    }
+
+    function completeDaily() {
+        const today = new Date().toISOString().slice(0,10);
+        if (player.completedDaily.includes(today)) {
+            toast("Daily study already completed.");
+            return;
+        }
+
+        player.completedDaily.push(today);
+        addXP(20,"Daily study completed");
+        renderDailyQuests();
+    }
+
+    function updateStreak() {
+        const today = new Date().toISOString().slice(0,10);
+        const yesterday = new Date(Date.now()-86400000).toISOString().slice(0,10);
+
+        if (player.lastVisit !== today) {
+            player.streak = player.lastVisit === yesterday
+                ? player.streak + 1 : 1;
+            player.lastVisit = today;
+            savePlayer();
+        }
+    }
+
+    function exportData() {
+        const blob = new Blob([JSON.stringify(player,null,2)], {
+            type:"application/json"
+        });
+        const url = URL.createObjectURL(blob);
         const link = document.createElement("a");
         link.href = url;
-        link.download = "bible-quest-progress.json";
+        link.download = "bible-quest-save.json";
         link.click();
-
         URL.revokeObjectURL(url);
-        showToast("Progress export created.");
+        toast("Player data exported.");
     }
 
     function resetProgress() {
-        const confirmed = confirm(
-            "Are you sure? This will erase all Bible Quest progress and journal entries on this device."
-        );
-
-        if (!confirmed) return;
-
+        if (!confirm("Are you sure you want to reset all Bible Quest progress? Export your data first if you want a backup.")) return;
         localStorage.removeItem(STORAGE_KEY);
-
-        player = { ...defaultPlayer };
-        currentLessonId = null;
-
-        updateStreak();
-        savePlayer();
-
-        renderAll();
-        showPage("dashboard");
-
-        showToast("Your adventure has been reset.");
+        location.reload();
     }
 
-    function renderAll() {
-        renderDashboard();
-        renderLibrary();
-        renderJournal();
-        renderAchievements();
-    }
-
-    /* =====================================
-       BUTTON AND PAGE EVENTS
-    ===================================== */
-
-    document.addEventListener("click", function (event) {
-
+    // Event handling
+    document.addEventListener("click", event => {
         const pageButton = event.target.closest("[data-page]");
-
         if (pageButton) {
             showPage(pageButton.dataset.page);
-
-            if (pageButton.dataset.page === "library") {
-                renderLibrary();
-            }
-
-            if (pageButton.dataset.page === "journal") {
-                renderJournal();
-            }
-
-            if (pageButton.dataset.page === "achievements") {
-                renderAchievements();
-            }
-            return;
-        }
-
-        const openButton = event.target.closest("[data-open-lesson]");
-
-        if (openButton) {
-            openLesson(openButton.dataset.openLesson);
-            return;
-        }
-
-        const favoriteButton = event.target.closest("[data-favorite]");
-
-        if (favoriteButton) {
-            toggleFavorite(favoriteButton.dataset.favorite);
-            return;
-        }
-
-        const deleteButton = event.target.closest("[data-delete-journal]");
-
-        if (deleteButton) {
-            deleteJournalEntry(deleteButton.dataset.deleteJournal);
-            return;
-        }
-
-        const answerButton = event.target.closest("[data-answer]");
-
-        if (answerButton) {
-            selectQuizAnswer(answerButton.dataset.answer);
             return;
         }
 
         const actionButton = event.target.closest("[data-action]");
+        if (actionButton) {
+            const action = actionButton.dataset.action;
 
-        if (!actionButton || actionButton.disabled) return;
-
-        const action = actionButton.dataset.action;
-
-        switch (action) {
-
-            case "go-library":
-                showPage("library");
-                renderLibrary();
-                break;
-
-            case "go-journal":
-                showPage("journal");
-                renderJournal();
-                break;
-
-            case "back-library":
-                showPage("library");
-                renderLibrary();
-                break;
-
-            case "back-lesson":
-                openLesson(currentLessonId);
-                break;
-
-            case "start-quiz":
-                startQuiz();
-                break;
-
-            case "complete-lesson":
-                markLessonComplete();
-                break;
-
-            case "submit-quiz":
-                submitQuiz();
-                break;
-
-            case "save-journal":
-                saveJournal();
-                break;
-
-            case "close-levelup":
-                closeLevelUp();
-                break;
-
-            case "export-data":
-                exportProgress();
-                break;
-
-            case "reset-data":
+            if (action === "open-daily") {
+                showPage("daily");
+            } else if (action === "complete-daily") {
+                completeDaily();
+            } else if (action === "finish-quiz") {
+                finishQuiz();
+            } else if (action === "export") {
+                exportData();
+            } else if (action === "reset") {
                 resetProgress();
-                break;
+            } else if (action === "close-level") {
+                $("level-up-popup")?.classList.remove("active");
+            }
+            return;
+        }
+
+        const lessonButton = event.target.closest("[data-open-lesson]");
+        if (lessonButton) {
+            openLesson(lessonButton.dataset.openLesson);
+            return;
+        }
+
+        const quizButton = event.target.closest("[data-start-quiz]");
+        if (quizButton) {
+            openQuiz(quizButton.dataset.startQuiz);
+            return;
+        }
+
+        const answerButton = event.target.closest("[data-answer]");
+        if (answerButton) {
+            answerQuiz(answerButton.dataset.answer);
+            return;
+        }
+
+        const referenceButton = event.target.closest("[data-reference]");
+        if (referenceButton) {
+            const parsed = parseReference(referenceButton.dataset.reference);
+            if (parsed) {
+                showPage("bible");
+                loadChapter(parsed.book.slug,parsed.chapter,parsed.verse);
+            } else {
+                toast("Could not understand that Bible reference.");
+            }
+            return;
+        }
+
+        const openBookmark = event.target.closest("[data-open-bookmark]");
+        if (openBookmark) {
+            const item = player.bookmarks[Number(openBookmark.dataset.openBookmark)];
+            if (item) {
+                showPage("bible");
+                loadChapter(item.slug,item.chapter,item.verse);
+            }
+            return;
+        }
+
+        const removeBookmark = event.target.closest("[data-remove-bookmark]");
+        if (removeBookmark) {
+            player.bookmarks.splice(Number(removeBookmark.dataset.removeBookmark),1);
+            savePlayer();
+            renderBookmarks();
+            renderDashboard();
+            return;
+        }
+
+        const deleteJournal = event.target.closest("[data-delete-journal]");
+        if (deleteJournal) {
+            player.journal.splice(Number(deleteJournal.dataset.deleteJournal),1);
+            savePlayer();
+            renderJournal();
+            return;
+        }
+
+        const verseButton = event.target.closest("[data-bookmark]");
+        if (verseButton) {
+            saveBookmark(verseButton);
         }
     });
 
-    document.getElementById("lesson-search").addEventListener(
-        "input",
-        renderLibrary
-    );
-
-    document.querySelectorAll("[data-filter]").forEach(button => {
-        button.addEventListener("click", function () {
-            currentFilter = this.dataset.filter;
-
-            document.querySelectorAll("[data-filter]").forEach(item => {
-                item.classList.toggle("active", item === this);
-            });
-
-            renderLibrary();
-        });
+    $("book-select")?.addEventListener("change", event => {
+        loadChapter(event.target.value,1);
     });
 
-    /* =====================================
-       INITIALIZE GAME
-    ===================================== */
+    $("chapter-select")?.addEventListener("change", event => {
+        loadChapter(current.slug,Number(event.target.value));
+    });
 
+    $("load-chapter")?.addEventListener("click", () => {
+        loadChapter(current.slug,Number($("chapter-select")?.value || 1));
+    });
+
+    $("previous-chapter")?.addEventListener("click", () => changeChapter(-1));
+    $("next-chapter")?.addEventListener("click", () => changeChapter(1));
+    $("search-bible")?.addEventListener("click", searchBible);
+
+    $("bible-search")?.addEventListener("keydown", event => {
+        if (event.key === "Enter") searchBible();
+    });
+
+    $("explorer-search")?.addEventListener("input", event => {
+        renderExplorer(event.target.value);
+    });
+
+    $("codex-search")?.addEventListener("input", event => {
+        renderCodex(event.target.value);
+    });
+
+    $("lesson-search")?.addEventListener("input", event => {
+        renderLessons(event.target.value);
+    });
+
+    $("continue-reading")?.addEventListener("click", () => {
+        const last = player.lastRead;
+        showPage("bible");
+        loadChapter(last?.slug || "gen",last?.chapter || 1);
+    });
+
+    $("open-daily-reading")?.addEventListener("click", () => {
+        const day = Math.floor(Date.now() / 86400000) % dailyStudies.length;
+        const parsed = parseReference(dailyStudies[day][2]);
+        if (parsed) {
+            showPage("bible");
+            loadChapter(parsed.book.slug,parsed.chapter,parsed.verse);
+        }
+    });
+
+    $("complete-daily-reading")?.addEventListener("click", completeDaily);
+
+    $("journal-form")?.addEventListener("submit", event => {
+        event.preventDefault();
+        const title = $("journal-title")?.value.trim();
+        const reference = $("journal-reference")?.value.trim();
+        const text = $("journal-text")?.value.trim();
+
+        if (!text) {
+            toast("Write something before saving.");
+            return;
+        }
+
+        player.journal.unshift({
+            title:title || "My Reflection",
+            reference:reference || "",
+            text,
+            date:new Date().toISOString()
+        });
+
+        if ($("journal-title")) $("journal-title").value = "";
+        if ($("journal-reference")) $("journal-reference").value = "";
+        if ($("journal-text")) $("journal-text").value = "";
+
+        savePlayer();
+        renderJournal();
+        addXP(10,"Journal entry saved");
+    });
+
+    $("export-data")?.addEventListener("click",exportData);
+    $("reset-progress")?.addEventListener("click",resetProgress);
+
+    // Start application
+    loadPlayer();
     updateStreak();
-    renderAll();
+    fillBookSelect();
+    renderDashboard();
+    renderBookmarks();
+    renderExplorer();
+    renderTimeline();
+    renderCodex();
+    renderDailyStudy();
+    renderLessons();
+    renderJournal();
+    renderAchievements();
 
-    console.log("Bible Quest 2.0 successfully loaded!");
-
+    console.log("Bible Quest 3.0 initialized.");
 });
