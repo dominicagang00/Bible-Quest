@@ -862,19 +862,45 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function openExplorer(index) {
-        const item = EXPLORER[index];
-        const container = $("#explorer-detail");
-        if (!item || !container) return;
+    const item = EXPLORER[index];
+    const container = $("#explorer-detail");
 
-        container.innerHTML = `
-            <div class="panel">
-                <h2>${escapeHTML(item.title)}</h2>
-                <p>${escapeHTML(item.description)}</p>
-                <p><strong>Related Scripture:</strong> ${escapeHTML(item.reference)}</p>
-                <button class="primary-button" data-action="open-daily-reference"
-                    data-reference="${escapeHTML(item.reference)}">Read Scripture</button>
-            </div>
-        `;
+    if (!item || !container) {
+        console.error("Explorer item or detail container not found.");
+        return;
+    }
+
+    container.innerHTML = `
+        <div class="panel">
+            <h2>${escapeHTML(item.title)}</h2>
+            <p>${escapeHTML(item.description)}</p>
+            <p><strong>Related Scripture:</strong> ${escapeHTML(item.reference)}</p>
+            <button class="primary-button" data-action="open-daily-reference"
+                data-reference="${escapeHTML(item.reference)}">
+                Read Scripture
+            </button>
+        </div>
+    `;
+           container.removeAttribute("hidden");
+    container.style.display = "block";
+    container.style.visibility = "visible";
+    container.style.opacity = "1";
+
+    container.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+    });
+    }
+
+    container.removeAttribute("hidden");
+    container.style.display = "block";
+    container.style.visibility = "visible";
+    container.style.opacity = "1";
+
+    container.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+    });
     }
 
     function renderTimeline() {
