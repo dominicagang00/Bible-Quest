@@ -1170,9 +1170,10 @@ function openCodex(index) {
                 openExplorer(index);
                 break;
 
-            case "open-codex":
-                openCodex(index);
-                break;
+case "open-codex":
+    alert("CODEX BUTTON WORKING!");
+    openCodex(index);
+    break;
 
             case "delete-journal":
                 if (confirm("Delete this journal entry?")) {
