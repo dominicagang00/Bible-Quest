@@ -914,11 +914,14 @@ document.addEventListener("DOMContentLoaded", () => {
         `).join("");
     }
 
-    
 function openCodex(index) {
     const item = CODEX[index];
-    const container = $("#codex-detail");
-    if (!item || !container) return;
+    const container = document.querySelector("#codex-detail");
+
+    if (!item || !container) {
+        console.error("Codex item or detail container not found.");
+        return;
+    }
 
     container.innerHTML = `
         <div class="panel">
@@ -928,12 +931,17 @@ function openCodex(index) {
         </div>
     `;
 
-    container.hidden = false;
+    container.removeAttribute("hidden");
+    container.style.display = "block";
+    container.style.visibility = "visible";
+    container.style.opacity = "1";
+
     container.scrollIntoView({
         behavior: "smooth",
         block: "start"
     });
-    }
+}
+
 
     function saveJournal() {
         const title = $("#journal-title")?.value.trim() || "";
