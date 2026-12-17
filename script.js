@@ -914,18 +914,25 @@ document.addEventListener("DOMContentLoaded", () => {
         `).join("");
     }
 
-    function openCodex(index) {
-        const item = CODEX[index];
-        const container = $("#codex-detail");
-        if (!item || !container) return;
+    
+function openCodex(index) {
+    const item = CODEX[index];
+    const container = $("#codex-detail");
+    if (!item || !container) return;
 
-        container.innerHTML = `
-            <div class="panel">
-                <h2>${escapeHTML(item.title)}</h2>
-                <p>${escapeHTML(item.description)}</p>
-                <p>${escapeHTML(item.details)}</p>
-            </div>
-        `;
+    container.innerHTML = `
+        <div class="panel">
+            <h2>${escapeHTML(item.title)}</h2>
+            <p>${escapeHTML(item.description)}</p>
+            <p>${escapeHTML(item.details)}</p>
+        </div>
+    `;
+
+    container.hidden = false;
+    container.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+    });
     }
 
     function saveJournal() {
